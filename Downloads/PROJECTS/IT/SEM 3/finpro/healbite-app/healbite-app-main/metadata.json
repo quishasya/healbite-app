@@ -1,0 +1,8 @@
+{
+  "name": "HealBite Profile Saya",
+  "description": "Interactive UI preview and production-ready Flutter/Dart implementation for HealBite's Profil Saya screen with Riverpod, Firebase, and REST API stubs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
