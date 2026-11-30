@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "165569758599",
+    "project_id": "healbite-app",
+    "storage_bucket": "healbite-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:165569758599:android:aeaee8346532c180e0ff22",
+        "android_client_info": {
+          "package_name": "com.example.healbite_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "165569758599-omdrr36s9ghsc3ltme85ilgersddtvug.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6BSjZb8YvVMzReT3A4EKntW3nc6onNPA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "165569758599-omdrr36s9ghsc3ltme85ilgersddtvug.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
