@@ -31,6 +31,15 @@ class ProfileState {
     );
   }
 
+  int get suitableCount =>
+      scanHistory.where((e) => e.status == ScanSafetyStatus.safe).length;
+
+  int get attentionCount =>
+      scanHistory.where((e) => e.status == ScanSafetyStatus.caution).length;
+
+  int get unevaluatedCount =>
+      scanHistory.where((e) => e.status == ScanSafetyStatus.avoid).length;
+
   ProfileState copyWith({
     bool? isLoading,
     bool? isLoggingOut,
@@ -83,15 +92,22 @@ class ProfileController extends StateNotifier<ProfileState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final profile = await _profileRepo.fetchUserProfile();
-      final summary = await _apiService.fetchWeeklyScanSummary(uid: profile.uid);
       final history = await _apiService.fetchScanHistory(uid: profile.uid);
       final reminders = await _apiService.fetchMealReminders(uid: profile.uid);
+
+      final suitable =
+          history.where((e) => e.status == ScanSafetyStatus.safe).length;
+      final attention =
+          history.where((e) => e.status == ScanSafetyStatus.caution).length;
+      final unevaluated =
+          history.where((e) => e.status == ScanSafetyStatus.avoid).length;
 
       state = state.copyWith(
         isLoading: false,
         profile: profile.copyWith(
-          weeklyScanCount: summary.totalScannedThisWeek,
-          riskyScanCount: summary.attentionRequiredCount,
+          suitableCount: suitable,
+          attentionCount: attention,
+          unevaluatedCount: unevaluated,
         ),
         scanHistory: history,
         mealReminders: reminders,
@@ -118,7 +134,8 @@ class ProfileController extends StateNotifier<ProfileState> {
 
     final updatedProfile = state.profile.copyWith(
       fullName: cleanName,
-      occupation: cleanOccupation.isEmpty ? state.profile.occupation : cleanOccupation,
+      occupation:
+          cleanOccupation.isEmpty ? state.profile.occupation : cleanOccupation,
       birthDate: birthDate,
       avatarUrl: avatarUrl,
     );

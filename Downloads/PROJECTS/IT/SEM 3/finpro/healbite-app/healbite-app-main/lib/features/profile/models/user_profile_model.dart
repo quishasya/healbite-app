@@ -1,6 +1,6 @@
 // lib/features/profile/models/user_profile_model.dart
 // Model data untuk Profil Pengguna (termasuk hitung umur otomatis dari birthDate),
-// Riwayat Scan, dan Pengingat Jam Makan HealBite.
+// statistik evaluasi makanan, Riwayat Scan, dan Pengingat Jam Makan HealBite.
 
 enum ScanSafetyStatus {
   safe,
@@ -10,11 +10,11 @@ enum ScanSafetyStatus {
   String get label {
     switch (this) {
       case ScanSafetyStatus.safe:
-        return 'Aman';
+        return 'Berpotensi Cocok';
       case ScanSafetyStatus.caution:
         return 'Perlu Diperhatikan';
       case ScanSafetyStatus.avoid:
-        return 'Hindari';
+        return 'Belum Dievaluasi';
     }
   }
 
@@ -22,6 +22,8 @@ enum ScanSafetyStatus {
     switch (value?.toLowerCase()) {
       case 'avoid':
       case 'hindari':
+      case 'belum dievaluasi':
+      case 'unevaluated':
         return ScanSafetyStatus.avoid;
       case 'caution':
       case 'warning':
@@ -29,6 +31,7 @@ enum ScanSafetyStatus {
         return ScanSafetyStatus.caution;
       case 'safe':
       case 'aman':
+      case 'berpotensi cocok':
       default:
         return ScanSafetyStatus.safe;
     }
@@ -77,8 +80,9 @@ class UserProfileModel {
   final DateTime birthDate;
   final String avatarUrl;
   final String activeCondition; // Contoh: "Maag / Gastritis"
-  final int weeklyScanCount;
-  final int riskyScanCount;
+  final int suitableCount; // Berpotensi Cocok
+  final int attentionCount; // Perlu diperhatikan
+  final int unevaluatedCount; // Belum dievaluasi
   final List<TriggerTagItem> personalTriggers;
 
   const UserProfileModel({
@@ -88,8 +92,9 @@ class UserProfileModel {
     required this.birthDate,
     required this.avatarUrl,
     required this.activeCondition,
-    required this.weeklyScanCount,
-    required this.riskyScanCount,
+    required this.suitableCount,
+    required this.attentionCount,
+    required this.unevaluatedCount,
     required this.personalTriggers,
   });
 
@@ -117,8 +122,9 @@ class UserProfileModel {
     DateTime? birthDate,
     String? avatarUrl,
     String? activeCondition,
-    int? weeklyScanCount,
-    int? riskyScanCount,
+    int? suitableCount,
+    int? attentionCount,
+    int? unevaluatedCount,
     List<TriggerTagItem>? personalTriggers,
   }) {
     return UserProfileModel(
@@ -128,8 +134,9 @@ class UserProfileModel {
       birthDate: birthDate ?? this.birthDate,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       activeCondition: activeCondition ?? this.activeCondition,
-      weeklyScanCount: weeklyScanCount ?? this.weeklyScanCount,
-      riskyScanCount: riskyScanCount ?? this.riskyScanCount,
+      suitableCount: suitableCount ?? this.suitableCount,
+      attentionCount: attentionCount ?? this.attentionCount,
+      unevaluatedCount: unevaluatedCount ?? this.unevaluatedCount,
       personalTriggers: personalTriggers ?? this.personalTriggers,
     );
   }
@@ -149,8 +156,9 @@ class UserProfileModel {
       avatarUrl: (json['avatarUrl'] ?? '').toString(),
       activeCondition:
           (json['activeCondition'] ?? 'Maag / Gastritis').toString(),
-      weeklyScanCount: (json['weeklyScanCount'] as num?)?.toInt() ?? 0,
-      riskyScanCount: (json['riskyScanCount'] as num?)?.toInt() ?? 0,
+      suitableCount: (json['suitableCount'] as num?)?.toInt() ?? 38,
+      attentionCount: (json['attentionCount'] as num?)?.toInt() ?? 16,
+      unevaluatedCount: (json['unevaluatedCount'] as num?)?.toInt() ?? 8,
       personalTriggers: rawTriggers.map((item) {
         if (item is Map<String, dynamic>) {
           return TriggerTagItem.fromJson(item);
@@ -175,13 +183,14 @@ class UserProfileModel {
       'age': age,
       'avatarUrl': avatarUrl,
       'activeCondition': activeCondition,
-      'weeklyScanCount': weeklyScanCount,
-      'riskyScanCount': riskyScanCount,
+      'suitableCount': suitableCount,
+      'attentionCount': attentionCount,
+      'unevaluatedCount': unevaluatedCount,
       'personalTriggers': personalTriggers.map((e) => e.toJson()).toList(),
     };
   }
 
-  /// Data mock default agar preview UI langsung tampil rapi.
+  /// Data mock default agar preview UI langsung tampil sesuai grafik evaluasi.
   factory UserProfileModel.mock() {
     return UserProfileModel(
       uid: 'preview-uid-anika',
@@ -190,8 +199,9 @@ class UserProfileModel {
       birthDate: DateTime(2007, 5, 14),
       avatarUrl: 'assets/images/avatar_anika.png',
       activeCondition: 'Maag / Gastritis',
-      weeklyScanCount: 20,
-      riskyScanCount: 3,
+      suitableCount: 7,
+      attentionCount: 3,
+      unevaluatedCount: 2,
       personalTriggers: const [
         TriggerTagItem(
           id: 'kopi_susu',
@@ -264,48 +274,111 @@ class ScanHistoryItem {
     return [
       ScanHistoryItem(
         id: 'scan_01',
-        foodName: 'Es Kopi Susu Gula Aren',
-        category: 'Minuman Kafein',
-        scannedAt: now.subtract(const Duration(hours: 2)),
-        status: ScanSafetyStatus.caution,
-        matchedTriggers: const ['Kopi Susu'],
-        calories: 180,
-      ),
-      ScanHistoryItem(
-        id: 'scan_02',
-        foodName: 'Ayam Geprek Sambal Korek',
-        category: 'Makanan Pedas & Goreng',
-        scannedAt: now.subtract(const Duration(days: 1, hours: 3)),
-        status: ScanSafetyStatus.avoid,
-        matchedTriggers: const ['Pedas', 'Gorengan'],
-        calories: 450,
-      ),
-      ScanHistoryItem(
-        id: 'scan_03',
         foodName: 'Biskuit Gandum Oat',
         category: 'Camilan Ramah Lambung',
-        scannedAt: now.subtract(const Duration(days: 1, hours: 8)),
+        scannedAt: now.subtract(const Duration(hours: 2)),
         status: ScanSafetyStatus.safe,
         matchedTriggers: const [],
         calories: 130,
       ),
       ScanHistoryItem(
+        id: 'scan_02',
+        foodName: 'Es Kopi Susu Gula Aren',
+        category: 'Minuman Kafein',
+        scannedAt: now.subtract(const Duration(hours: 5)),
+        status: ScanSafetyStatus.caution,
+        matchedTriggers: const ['Kopi Susu'],
+        calories: 180,
+      ),
+      ScanHistoryItem(
+        id: 'scan_03',
+        foodName: 'Bubur Ayam Polos (Tanpa Sambal)',
+        category: 'Sarapan Lembut',
+        scannedAt: now.subtract(const Duration(days: 1, hours: 2)),
+        status: ScanSafetyStatus.safe,
+        matchedTriggers: const [],
+        calories: 260,
+      ),
+      ScanHistoryItem(
         id: 'scan_04',
+        foodName: 'Ayam Geprek Sambal Korek',
+        category: 'Makanan Pedas & Goreng',
+        scannedAt: now.subtract(const Duration(days: 1, hours: 6)),
+        status: ScanSafetyStatus.caution,
+        matchedTriggers: const ['Pedas', 'Gorengan'],
+        calories: 450,
+      ),
+      ScanHistoryItem(
+        id: 'scan_05',
+        foodName: 'Keripik Singkong Kemasan',
+        category: 'Camilan Tanpa Label Lengkap',
+        scannedAt: now.subtract(const Duration(days: 2)),
+        status: ScanSafetyStatus.avoid,
+        matchedTriggers: const [],
+        calories: 190,
+      ),
+      ScanHistoryItem(
+        id: 'scan_06',
+        foodName: 'Air Mineral pH Tinggi',
+        category: 'Minuman Kemasan',
+        scannedAt: now.subtract(const Duration(days: 2, hours: 4)),
+        status: ScanSafetyStatus.safe,
+        matchedTriggers: const [],
+        calories: 0,
+      ),
+      ScanHistoryItem(
+        id: 'scan_07',
+        foodName: 'Roti Tawar Gandum Utuh',
+        category: 'Sarapan',
+        scannedAt: now.subtract(const Duration(days: 3)),
+        status: ScanSafetyStatus.safe,
+        matchedTriggers: const [],
+        calories: 160,
+      ),
+      ScanHistoryItem(
+        id: 'scan_08',
         foodName: 'Bakwan Jagung Goreng',
         category: 'Gorengan',
-        scannedAt: now.subtract(const Duration(days: 2)),
+        scannedAt: now.subtract(const Duration(days: 3, hours: 5)),
         status: ScanSafetyStatus.caution,
         matchedTriggers: const ['Gorengan'],
         calories: 210,
       ),
       ScanHistoryItem(
-        id: 'scan_05',
-        foodName: 'Bubur Ayam Polos (Tanpa Sambal)',
-        category: 'Sarapan Lembut',
-        scannedAt: now.subtract(const Duration(days: 3)),
+        id: 'scan_09',
+        foodName: 'Pisang Cavendish Matang',
+        category: 'Buah Segar',
+        scannedAt: now.subtract(const Duration(days: 4)),
         status: ScanSafetyStatus.safe,
         matchedTriggers: const [],
-        calories: 260,
+        calories: 105,
+      ),
+      ScanHistoryItem(
+        id: 'scan_10',
+        foodName: 'Kue Basah Tradisional',
+        category: 'Jajanan Pasar',
+        scannedAt: now.subtract(const Duration(days: 4, hours: 6)),
+        status: ScanSafetyStatus.avoid,
+        matchedTriggers: const [],
+        calories: 175,
+      ),
+      ScanHistoryItem(
+        id: 'scan_11',
+        foodName: 'Oatmeal Pisang Madu',
+        category: 'Sarapan Lembut',
+        scannedAt: now.subtract(const Duration(days: 5)),
+        status: ScanSafetyStatus.safe,
+        matchedTriggers: const [],
+        calories: 240,
+      ),
+      ScanHistoryItem(
+        id: 'scan_12',
+        foodName: 'Susu Kedelai Rendah Gula',
+        category: 'Minuman Nabati',
+        scannedAt: now.subtract(const Duration(days: 6)),
+        status: ScanSafetyStatus.safe,
+        matchedTriggers: const [],
+        calories: 110,
       ),
     ];
   }

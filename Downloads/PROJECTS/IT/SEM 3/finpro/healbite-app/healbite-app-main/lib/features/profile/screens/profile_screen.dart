@@ -58,23 +58,27 @@ class ProfileScreen extends ConsumerWidget {
                           controller.updateStomachCondition,
                         ),
                       ),
-                      const SizedBox(height: 22),
-                      ProfileStatCards(
-                        weeklyScanCount: state.profile.weeklyScanCount,
-                        riskyScanCount: state.profile.riskyScanCount,
-                        onTapWeeklyCard: () => showFullScanHistorySheet(
+                      const SizedBox(height: 20),
+                      // Grafik evaluasi makanan 3 batang dihitung langsung dari riwayat scan
+                      ProfileEvaluationChartCard(
+                        suitableCount: state.suitableCount,
+                        attentionCount: state.attentionCount,
+                        unevaluatedCount: state.unevaluatedCount,
+                        onTapSuitable: () => showFullScanHistorySheet(
                           context,
                           state.scanHistory,
+                          initialFilter: ScanSafetyStatus.safe,
                         ),
-                        onTapRiskyCard: () {
-                          final riskyOnly = state.scanHistory
-                              .where((e) => e.status != ScanSafetyStatus.safe)
-                              .toList();
-                          showFullScanHistorySheet(
-                            context,
-                            riskyOnly.isEmpty ? state.scanHistory : riskyOnly,
-                          );
-                        },
+                        onTapAttention: () => showFullScanHistorySheet(
+                          context,
+                          state.scanHistory,
+                          initialFilter: ScanSafetyStatus.caution,
+                        ),
+                        onTapUnevaluated: () => showFullScanHistorySheet(
+                          context,
+                          state.scanHistory,
+                          initialFilter: ScanSafetyStatus.avoid,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       StomachHealthCard(
@@ -91,7 +95,6 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      // Menu ringkas (pop-up modal untuk Riwayat Scan, Pengingat Makan, & Referensi Medis)
                       ProfileCompactMenuCard(
                         historyCount: state.scanHistory.length,
                         mealReminders: state.mealReminders,
@@ -146,9 +149,9 @@ class ProfileScreen extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) {
+      builder: (context) {
         return StatefulBuilder(
-          builder: (sheetContext, setModalState) {
+          builder: (context, setModalState) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
               child: Column(
@@ -183,41 +186,48 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  RadioGroup<String>(
-                    groupValue: selected,
-                    onChanged: (value) {
-                      if (value != null) {
-                        setModalState(() => selected = value);
-                      }
-                    },
-                    child: Column(
-                      children: options
-                          .map(
-                            (option) => RadioListTile<String>(
-                              value: option,
-                              activeColor: const Color(0xFF0066FF),
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                option,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  ...options.map((option) {
+                    final isSelected = selected == option;
+                    return InkWell(
+                      onTap: () => setModalState(() => selected = option),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected
+                                  ? Icons.radio_button_checked_rounded
+                                  : Icons.radio_button_off_rounded,
+                              color: isSelected
+                                  ? const Color(0xFF0066FF)
+                                  : const Color(0xFF9CA3AF),
+                              size: 22,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              option,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF111827),
                               ),
                             ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () async {
-                        await onSave(selected);
-                        if (sheetContext.mounted) {
-                          Navigator.pop(sheetContext);
-                        }
+                      onPressed: () {
+                        onSave(selected);
+                        Navigator.pop(context);
                       },
                       child: const Text('Simpan Perubahan'),
                     ),
@@ -244,114 +254,103 @@ class ProfileScreen extends ConsumerWidget {
       'Cokelat',
     ];
 
-    try {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        builder: (sheetContext) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              14,
-              20,
-              MediaQuery.viewInsetsOf(sheetContext).bottom + 24,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD1D5DB),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1D5DB),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Tambah Pemicu Pribadi',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
-                  ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Tambah Pemicu Pribadi',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: textController,
-                  autofocus: true,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: Seblak, Teh Manis, Cokelat...',
-                  ),
-                  onSubmitted: (val) async {
-                    final trimmed = val.trim();
-                    if (trimmed.isNotEmpty) {
-                      await onAdd(trimmed);
-                      if (sheetContext.mounted) {
-                        Navigator.pop(sheetContext);
-                      }
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: textController,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  hintText: 'Contoh: Seblak, Teh Manis, Cokelat...',
+                ),
+                onSubmitted: (val) {
+                  if (val.trim().isNotEmpty) {
+                    onAdd(val.trim());
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Saran cepat:',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF6B7280),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: quickSuggestions.map((item) {
+                  return ActionChip(
+                    label: Text(item),
+                    backgroundColor: const Color(0xFFF3F4F6),
+                    side: BorderSide.none,
+                    onPressed: () {
+                      onAdd(item);
+                      Navigator.pop(context);
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final value = textController.text.trim();
+                    if (value.isNotEmpty) {
+                      onAdd(value);
+                      Navigator.pop(context);
                     }
                   },
+                  child: const Text('Tambahkan'),
                 ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Saran cepat:',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF6B7280),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: quickSuggestions.map((item) {
-                    return ActionChip(
-                      label: Text(item),
-                      backgroundColor: const Color(0xFFF3F4F6),
-                      side: BorderSide.none,
-                      onPressed: () async {
-                        await onAdd(item);
-                        if (sheetContext.mounted) {
-                          Navigator.pop(sheetContext);
-                        }
-                      },
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final value = textController.text.trim();
-                      if (value.isNotEmpty) {
-                        await onAdd(value);
-                        if (sheetContext.mounted) {
-                          Navigator.pop(sheetContext);
-                        }
-                      }
-                    },
-                    child: const Text('Tambahkan'),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    } finally {
-      textController.dispose();
-    }
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _confirmLogout(
@@ -360,28 +359,28 @@ class ProfileScreen extends ConsumerWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (context) => AlertDialog(
         title: const Text('Keluar dari HealBite?'),
         content: const Text(
           'Anda perlu masuk kembali untuk mengakses riwayat scan dan profil lambung Anda.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),
             ),
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(context, true),
             child: const Text('Logout'),
           ),
         ],
       ),
     );
 
-    if (confirmed == true && context.mounted) {
+    if (confirmed == true) {
       await onLogout();
     }
   }

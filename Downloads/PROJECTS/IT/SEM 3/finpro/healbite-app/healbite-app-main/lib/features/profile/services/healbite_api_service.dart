@@ -3,13 +3,15 @@
 
 import '../models/user_profile_model.dart';
 
-class WeeklyScanSummary {
-  final int totalScannedThisWeek;
-  final int attentionRequiredCount;
+class ScanEvaluationSummary {
+  final int suitableCount;
+  final int attentionCount;
+  final int unevaluatedCount;
 
-  const WeeklyScanSummary({
-    required this.totalScannedThisWeek,
-    required this.attentionRequiredCount,
+  const ScanEvaluationSummary({
+    required this.suitableCount,
+    required this.attentionCount,
+    required this.unevaluatedCount,
   });
 }
 
@@ -20,16 +22,18 @@ class HealBiteApiService {
     this.baseUrl = 'https://api.healbite.id/v1',
   });
 
-  Future<WeeklyScanSummary> fetchWeeklyScanSummary({
+  /// Mengambil ringkasan grafik evaluasi scan (Berpotensi Cocok, Perlu diperhatikan, Belum dievaluasi).
+  Future<ScanEvaluationSummary> fetchScanEvaluationSummary({
     required String uid,
     String? idToken,
   }) async {
     // TODO (Rekan Tim - Backend API):
-    // GET $baseUrl/users/$uid/scan-summary?range=7d
+    // GET $baseUrl/users/$uid/scan-summary?range=30d
     await Future<void>.delayed(const Duration(milliseconds: 120));
-    return const WeeklyScanSummary(
-      totalScannedThisWeek: 20,
-      attentionRequiredCount: 3,
+    return const ScanEvaluationSummary(
+      suitableCount: 38,
+      attentionCount: 16,
+      unevaluatedCount: 8,
     );
   }
 

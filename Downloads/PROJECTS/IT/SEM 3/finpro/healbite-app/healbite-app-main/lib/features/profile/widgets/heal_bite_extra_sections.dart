@@ -179,270 +179,247 @@ Future<void> showEditProfileSheet({
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
-  try {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (sheetContext, setModalState) {
-            final calculatedAge =
-                UserProfileModel.calculateAge(selectedBirthDate);
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          final calculatedAge = UserProfileModel.calculateAge(selectedBirthDate);
 
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                14,
-                20,
-                MediaQuery.viewInsetsOf(sheetContext).bottom + 24,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD1D5DB),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              MediaQuery.of(context).viewInsets.bottom + 24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD1D5DB),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Edit Profil Saya',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
-                      ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Edit Profil Saya',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111827),
                     ),
-                    const SizedBox(height: 14),
-
-                    // Pilihan Foto Profil (PFP)
-                    const Text(
-                      'Foto Profil',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF374151),
-                      ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Foto Profil',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        ...avatarChoices.map((choice) {
-                          final isSelected = selectedAvatar == choice.key;
-                          final bgColor = switch (choice.key) {
-                            'preset:peach' => const Color(0xFFFFEDD5),
-                            'preset:mint' => const Color(0xFFDCFCE7),
-                            _ => const Color(0xFFDBEAFE),
-                          };
-
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: InkWell(
-                              onTap: () => setModalState(
-                                () => selectedAvatar = choice.key,
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                              child: Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: bgColor,
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? const Color(0xFF0066FF)
-                                        : const Color(0xFFE5E7EB),
-                                    width: isSelected ? 2.5 : 1,
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  choice.label[0],
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E3A8A),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            // TODO (Rekan Tim - image_picker):
-                            // final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-                            // if (picked != null) setModalState(() => selectedAvatar = picked.path);
-                          },
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                          ),
-                          icon: const Icon(
-                            Icons.photo_library_outlined,
-                            size: 16,
-                          ),
-                          label: const Text(
-                            'Galeri',
-                            style: TextStyle(fontSize: 12.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Nama Lengkap
-                    const Text(
-                      'Nama Lengkap',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF374151),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: nameController,
-                      decoration: const InputDecoration(
-                        hintText: 'Masukkan nama lengkap',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Pekerjaan / Status
-                    const Text(
-                      'Status / Pekerjaan',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF374151),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: occupationController,
-                      decoration: const InputDecoration(
-                        hintText: 'Contoh: Pelajar, Mahasiswa, Karyawan',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Tanggal Lahir -> Hitung Umur Otomatis
-                    const Text(
-                      'Tanggal Lahir',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF374151),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: sheetContext,
-                          initialDate: selectedBirthDate,
-                          firstDate: DateTime(1940),
-                          lastDate: DateTime.now(),
-                        );
-                        if (picked != null) {
-                          setModalState(() => selectedBirthDate = picked);
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 13,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.cake_outlined,
-                              size: 18,
-                              color: Color(0xFF0066FF),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                formatDate(selectedBirthDate),
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111827),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      ...avatarChoices.map((choice) {
+                        final isSelected = selectedAvatar == choice.key;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: InkWell(
+                            onTap: () =>
+                                setModalState(() => selectedAvatar = choice.key),
+                            borderRadius: BorderRadius.circular(999),
+                            child: Container(
+                              width: 46,
+                              height: 46,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEBF3FF),
-                                borderRadius: BorderRadius.circular(999),
+                                shape: BoxShape.circle,
+                                color: choice.key == 'preset:peach'
+                                    ? const Color(0xFFFFEDD5)
+                                    : choice.key == 'preset:mint'
+                                        ? const Color(0xFFDCFCE7)
+                                        : const Color(0xFFDBEAFE),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFF0066FF)
+                                      : const Color(0xFFE5E7EB),
+                                  width: isSelected ? 2.5 : 1,
+                                ),
                               ),
+                              alignment: Alignment.center,
                               child: Text(
-                                'Umur: $calculatedAge tahun',
+                                choice.label[0],
                                 style: const TextStyle(
-                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0066FF),
+                                  color: Color(0xFF1E3A8A),
                                 ),
                               ),
                             ),
-                          ],
+                          ),
+                        );
+                      }),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          // TODO (Rekan Tim - image_picker):
+                          // final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+                          // if (picked != null) setModalState(() => selectedAvatar = picked.path);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        icon: const Icon(Icons.photo_library_outlined, size: 16),
+                        label: const Text(
+                          'Galeri',
+                          style: TextStyle(fontSize: 12.5),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Nama Lengkap',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
                     ),
-                    const SizedBox(height: 18),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          await onSave(
-                            fullName: nameController.text,
-                            occupation: occupationController.text,
-                            birthDate: selectedBirthDate,
-                            avatarUrl: selectedAvatar,
-                          );
-                          if (sheetContext.mounted) {
-                            Navigator.pop(sheetContext);
-                          }
-                        },
-                        child: const Text('Simpan Profil'),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      hintText: 'Masukkan nama lengkap',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Status / Pekerjaan',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: occupationController,
+                    decoration: const InputDecoration(
+                      hintText: 'Contoh: Pelajar, Mahasiswa, Karyawan',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Tanggal Lahir',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: selectedBirthDate,
+                        firstDate: DateTime(1940),
+                        lastDate: DateTime.now(),
+                      );
+                      if (picked != null) {
+                        setModalState(() => selectedBirthDate = picked);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.cake_outlined,
+                            size: 18,
+                            color: Color(0xFF0066FF),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              formatDate(selectedBirthDate),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEBF3FF),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'Umur: $calculatedAge tahun',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0066FF),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        await onSave(
+                          fullName: nameController.text,
+                          occupation: occupationController.text,
+                          birthDate: selectedBirthDate,
+                          avatarUrl: selectedAvatar,
+                        );
+                        if (context.mounted) Navigator.pop(context);
+                      },
+                      child: const Text('Simpan Profil'),
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
-        );
-      },
-    );
-  } finally {
-    nameController.dispose();
-    occupationController.dispose();
-  }
+            ),
+          );
+        },
+      );
+    },
+  );
 }
 
 /// Modal Bottom Sheet (Pop-up) untuk Pengingat Jam Makan
@@ -458,11 +435,11 @@ void showMealReminderSheet({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (sheetContext) {
+    builder: (context) {
       MealReminderSettings localSettings = initialSettings;
 
       return StatefulBuilder(
-        builder: (sheetContext, setModalState) {
+        builder: (context, setModalState) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
             child: Column(
@@ -507,8 +484,14 @@ void showMealReminderSheet({
                     ),
                     Switch(
                       value: localSettings.isEnabled,
-                      activeThumbColor: Colors.white,
-                      activeTrackColor: const Color(0xFF0066FF),
+                      thumbColor: const WidgetStatePropertyAll<Color>(
+                        Colors.white,
+                      ),
+                      trackColor: WidgetStateProperty.resolveWith<Color>(
+                        (states) => states.contains(WidgetState.selected)
+                            ? const Color(0xFF0066FF)
+                            : const Color(0xFFD1D5DB),
+                      ),
                       onChanged: (val) {
                         setModalState(() {
                           localSettings = localSettings.copyWith(isEnabled: val);
@@ -592,7 +575,7 @@ void showMealReminderSheet({
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.pop(sheetContext),
+                    onPressed: () => Navigator.pop(context),
                     child: const Text('Selesai'),
                   ),
                 ),
@@ -612,20 +595,23 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bgColor, textColor) = switch (status) {
-      ScanSafetyStatus.safe => (
-          const Color(0xFFDCFCE7),
-          const Color(0xFF15803D),
-        ),
-      ScanSafetyStatus.caution => (
-          const Color(0xFFFFEDD5),
-          const Color(0xFFC2410C),
-        ),
-      ScanSafetyStatus.avoid => (
-          const Color(0xFFFEE2E2),
-          const Color(0xFFB91C1C),
-        ),
-    };
+    late Color bgColor;
+    late Color textColor;
+
+    switch (status) {
+      case ScanSafetyStatus.safe:
+        bgColor = const Color(0xFFECFCCB);
+        textColor = const Color(0xFF3F6212);
+        break;
+      case ScanSafetyStatus.caution:
+        bgColor = const Color(0xFFDBEAFE);
+        textColor = const Color(0xFF1D4ED8);
+        break;
+      case ScanSafetyStatus.avoid:
+        bgColor = const Color(0xFFE2E8F0);
+        textColor = const Color(0xFF0F172A);
+        break;
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
@@ -645,11 +631,12 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-/// Modal Bottom Sheet untuk Riwayat Scan Lengkap
+/// Modal Bottom Sheet untuk Riwayat Scan Lengkap dengan filter sesuai kategori grafik
 void showFullScanHistorySheet(
   BuildContext context,
-  List<ScanHistoryItem> items,
-) {
+  List<ScanHistoryItem> items, {
+  ScanSafetyStatus? initialFilter,
+}) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -657,102 +644,197 @@ void showFullScanHistorySheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (sheetContext) {
-      return DraggableScrollableSheet(
-        initialChildSize: 0.72,
-        minChildSize: 0.45,
-        maxChildSize: 0.92,
-        expand: false,
-        builder: (sheetContext, scrollController) {
-          return Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD1D5DB),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Riwayat Scan Lengkap',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
+    builder: (context) {
+      ScanSafetyStatus? activeFilter = initialFilter;
+
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          final filteredItems = activeFilter == null
+              ? items
+              : items.where((e) => e.status == activeFilter).toList();
+
+          final safeCount =
+              items.where((e) => e.status == ScanSafetyStatus.safe).length;
+          final cautionCount =
+              items.where((e) => e.status == ScanSafetyStatus.caution).length;
+          final avoidCount =
+              items.where((e) => e.status == ScanSafetyStatus.avoid).length;
+
+          return DraggableScrollableSheet(
+            initialChildSize: 0.74,
+            minChildSize: 0.45,
+            maxChildSize: 0.92,
+            expand: false,
+            builder: (context, scrollController) {
+              return Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD1D5DB),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.separated(
-                  controller: scrollController,
-                  padding: const EdgeInsets.all(20),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF9FAFB),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.foodName,
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF111827),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  item.matchedTriggers.isEmpty
-                                      ? '${item.category} • ${item.calories} kkal'
-                                      : 'Pemicu: ${item.matchedTriggers.join(", ")} • ${item.calories} kkal',
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: Color(0xFF6B7280),
-                                  ),
-                                ),
-                              ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Riwayat Scan Lengkap',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111827),
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          _StatusBadge(status: item.status),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Row(
+                      children: [
+                        _HistoryFilterChip(
+                          label: 'Semua (${items.length})',
+                          isSelected: activeFilter == null,
+                          selectedColor: const Color(0xFF111827),
+                          onTap: () => setModalState(() => activeFilter = null),
+                        ),
+                        const SizedBox(width: 8),
+                        _HistoryFilterChip(
+                          label: 'Berpotensi Cocok ($safeCount)',
+                          isSelected: activeFilter == ScanSafetyStatus.safe,
+                          selectedColor: const Color(0xFF3F6212),
+                          onTap: () => setModalState(
+                            () => activeFilter = ScanSafetyStatus.safe,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _HistoryFilterChip(
+                          label: 'Perlu diperhatikan ($cautionCount)',
+                          isSelected: activeFilter == ScanSafetyStatus.caution,
+                          selectedColor: const Color(0xFF007BFF),
+                          onTap: () => setModalState(
+                            () => activeFilter = ScanSafetyStatus.caution,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _HistoryFilterChip(
+                          label: 'Belum dievaluasi ($avoidCount)',
+                          isSelected: activeFilter == ScanSafetyStatus.avoid,
+                          selectedColor: const Color(0xFF083B66),
+                          onTap: () => setModalState(
+                            () => activeFilter = ScanSafetyStatus.avoid,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: ListView.separated(
+                      controller: scrollController,
+                      padding: const EdgeInsets.all(20),
+                      itemCount: filteredItems.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final item = filteredItems[index];
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF9FAFB),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.foodName,
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF111827),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      item.matchedTriggers.isEmpty
+                                          ? '${item.category} \u2022 ${item.calories} kkal'
+                                          : 'Pemicu: ${item.matchedTriggers.join(", ")} \u2022 ${item.calories} kkal',
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: Color(0xFF6B7280),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              _StatusBadge(status: item.status),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
           );
         },
       );
     },
   );
+}
+
+class _HistoryFilterChip extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final Color selectedColor;
+  final VoidCallback onTap;
+
+  const _HistoryFilterChip({
+    required this.label,
+    required this.isSelected,
+    required this.selectedColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: isSelected ? selectedColor : const Color(0xFFF3F4F6),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: isSelected ? Colors.white : const Color(0xFF4B5563),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Modal Bottom Sheet untuk Referensi & Disclaimer Medis
@@ -763,7 +845,7 @@ void showMedicalReferenceSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (sheetContext) {
+    builder: (context) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
         child: Column(
@@ -794,27 +876,19 @@ void showMedicalReferenceSheet(BuildContext context) {
               '1. Panduan Nutrisi Gastritis & GERD (Kemenkes RI & ACG Guidelines): '
               'membatasi makanan tinggi lemak jenuh, cabai/pedas berlebih, kafein, '
               'serta menjaga jadwal makan teratur.',
-              style: TextStyle(
-                fontSize: 13.5,
-                height: 1.5,
-                color: Color(0xFF374151),
-              ),
+              style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF374151)),
             ),
             const SizedBox(height: 10),
             const Text(
               '2. Disclaimer Medis: Toleransi makanan setiap individu berbeda. '
               'HealBite adalah pendamping edukatif dan bukan pengganti diagnosis dokter.',
-              style: TextStyle(
-                fontSize: 13.5,
-                height: 1.5,
-                color: Color(0xFF374151),
-              ),
+              style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF374151)),
             ),
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(sheetContext),
+                onPressed: () => Navigator.pop(context),
                 child: const Text('Saya Mengerti'),
               ),
             ),

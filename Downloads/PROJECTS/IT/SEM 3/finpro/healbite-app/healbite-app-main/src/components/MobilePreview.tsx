@@ -46,22 +46,6 @@ const INITIAL_TRIGGERS: TriggerChip[] = [
 const INITIAL_SCANS: ScanItem[] = [
   {
     id: 'scan_01',
-    foodName: 'Es Kopi Susu Gula Aren',
-    category: 'Minuman Kafein',
-    status: 'caution',
-    matchedTriggers: ['Kopi Susu'],
-    calories: 180,
-  },
-  {
-    id: 'scan_02',
-    foodName: 'Ayam Geprek Sambal Korek',
-    category: 'Makanan Pedas & Goreng',
-    status: 'avoid',
-    matchedTriggers: ['Pedas', 'Gorengan'],
-    calories: 450,
-  },
-  {
-    id: 'scan_03',
     foodName: 'Biskuit Gandum Oat',
     category: 'Camilan Ramah Lambung',
     status: 'safe',
@@ -69,7 +53,55 @@ const INITIAL_SCANS: ScanItem[] = [
     calories: 130,
   },
   {
+    id: 'scan_02',
+    foodName: 'Es Kopi Susu Gula Aren',
+    category: 'Minuman Kafein',
+    status: 'caution',
+    matchedTriggers: ['Kopi Susu'],
+    calories: 180,
+  },
+  {
+    id: 'scan_03',
+    foodName: 'Bubur Ayam Polos (Tanpa Sambal)',
+    category: 'Sarapan Lembut',
+    status: 'safe',
+    matchedTriggers: [],
+    calories: 260,
+  },
+  {
     id: 'scan_04',
+    foodName: 'Ayam Geprek Sambal Korek',
+    category: 'Makanan Pedas & Goreng',
+    status: 'caution',
+    matchedTriggers: ['Pedas', 'Gorengan'],
+    calories: 450,
+  },
+  {
+    id: 'scan_05',
+    foodName: 'Keripik Singkong Kemasan',
+    category: 'Camilan Tanpa Label Lengkap',
+    status: 'avoid',
+    matchedTriggers: [],
+    calories: 190,
+  },
+  {
+    id: 'scan_06',
+    foodName: 'Air Mineral pH Tinggi',
+    category: 'Minuman Kemasan',
+    status: 'safe',
+    matchedTriggers: [],
+    calories: 0,
+  },
+  {
+    id: 'scan_07',
+    foodName: 'Roti Tawar Gandum Utuh',
+    category: 'Sarapan',
+    status: 'safe',
+    matchedTriggers: [],
+    calories: 160,
+  },
+  {
+    id: 'scan_08',
     foodName: 'Bakwan Jagung Goreng',
     category: 'Gorengan',
     status: 'caution',
@@ -77,12 +109,36 @@ const INITIAL_SCANS: ScanItem[] = [
     calories: 210,
   },
   {
-    id: 'scan_05',
-    foodName: 'Bubur Ayam Polos',
+    id: 'scan_09',
+    foodName: 'Pisang Cavendish Matang',
+    category: 'Buah Segar',
+    status: 'safe',
+    matchedTriggers: [],
+    calories: 105,
+  },
+  {
+    id: 'scan_10',
+    foodName: 'Kue Basah Tradisional',
+    category: 'Jajanan Pasar',
+    status: 'avoid',
+    matchedTriggers: [],
+    calories: 175,
+  },
+  {
+    id: 'scan_11',
+    foodName: 'Oatmeal Pisang Madu',
     category: 'Sarapan Lembut',
     status: 'safe',
     matchedTriggers: [],
-    calories: 260,
+    calories: 240,
+  },
+  {
+    id: 'scan_12',
+    foodName: 'Susu Kedelai Rendah Gula',
+    category: 'Minuman Nabati',
+    status: 'safe',
+    matchedTriggers: [],
+    calories: 110,
   },
 ];
 
@@ -160,7 +216,7 @@ export const MobilePreview: React.FC = () => {
   const [showAddTrigger, setShowAddTrigger] = useState(false);
   const [newTriggerInput, setNewTriggerInput] = useState('');
   const [showHistorySheet, setShowHistorySheet] = useState(false);
-  const [historyFilter, setHistoryFilter] = useState<'all' | 'risky'>('all');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'safe' | 'caution' | 'avoid'>('all');
   const [showReminderSheet, setShowReminderSheet] = useState(false);
   const [showMedicalSheet, setShowMedicalSheet] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -250,10 +306,28 @@ export const MobilePreview: React.FC = () => {
 
   const activeSlotsCount = mealSlots.filter((s) => s.isEnabled).length;
 
+  const suitableCount = INITIAL_SCANS.filter((item) => item.status === 'safe').length;
+  const attentionCount = INITIAL_SCANS.filter((item) => item.status === 'caution').length;
+  const unevaluatedCount = INITIAL_SCANS.filter((item) => item.status === 'avoid').length;
+
+  const maxBarValue = Math.max(suitableCount, attentionCount, unevaluatedCount);
+  const chartStep =
+    maxBarValue <= 5
+      ? 1
+      : maxBarValue <= 10
+        ? 2
+        : maxBarValue <= 25
+          ? 5
+          : maxBarValue <= 50
+            ? 10
+            : Math.ceil(maxBarValue / 5);
+  const chartYMax = chartStep * 5;
+  const chartYTicks = Array.from({ length: 6 }, (_, i) => chartYMax - i * chartStep);
+
   const displayedHistory =
-    historyFilter === 'risky'
-      ? INITIAL_SCANS.filter((item) => item.status !== 'safe')
-      : INITIAL_SCANS;
+    historyFilter === 'all'
+      ? INITIAL_SCANS
+      : INITIAL_SCANS.filter((item) => item.status === historyFilter);
 
   const renderAvatarContent = (choice: string, nameForInitials: string) => {
     const presetColor = AVATAR_PRESETS.find(
@@ -370,39 +444,85 @@ export const MobilePreview: React.FC = () => {
                 </div>
               </div>
 
-              {/* Stat Cards Row */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHistoryFilter('all');
-                    setShowHistorySheet(true);
-                  }}
-                  className="bg-white rounded-[18px] border border-[#93C5FD] px-3 py-4 shadow-[0_4px_12px_rgba(59,130,246,0.06)] text-center hover:border-blue-400 transition-colors cursor-pointer"
-                >
-                  <div className="text-[29px] font-bold text-[#0066FF] leading-none tabular-nums">
-                    20
+              {/* Evaluation Bar Chart Card */}
+              <div className="bg-[#EEF3FB] rounded-[20px] px-4 pt-5 pb-4">
+                <div className="h-[156px] flex items-stretch gap-2.5">
+                  {/* Y-axis ticks */}
+                  <div className="w-6 flex flex-col justify-between items-end text-[12px] font-medium text-[#1F2937] tabular-nums leading-none">
+                    {chartYTicks.map((tick) => (
+                      <span key={tick}>{tick}</span>
+                    ))}
                   </div>
-                  <div className="text-[13px] font-medium text-[#111827] mt-1.5 leading-snug">
-                    Makanan di-scan minggu ini
-                  </div>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHistoryFilter('risky');
-                    setShowHistorySheet(true);
-                  }}
-                  className="bg-white rounded-[18px] border border-[#93C5FD] px-3 py-4 shadow-[0_4px_12px_rgba(59,130,246,0.06)] text-center hover:border-blue-400 transition-colors cursor-pointer"
-                >
-                  <div className="text-[29px] font-bold text-[#F97316] leading-none tabular-nums">
-                    3
+                  {/* Plot area */}
+                  <div className="relative flex-1 my-[5px]">
+                    {/* 6 horizontal grid lines */}
+                    <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                      {[0, 1, 2, 3, 4, 5].map((idx) => (
+                        <div key={idx} className="h-px bg-[#D5DCE8] w-full" />
+                      ))}
+                    </div>
+
+                    {/* 3 rounded vertical bars */}
+                    <div className="relative z-10 h-full grid grid-cols-3 gap-3 items-end">
+                      <button
+                        type="button"
+                        title={`Berpotensi Cocok: ${suitableCount}`}
+                        aria-label={`Berpotensi Cocok: ${suitableCount}`}
+                        onClick={() => {
+                          setHistoryFilter('safe');
+                          setShowHistorySheet(true);
+                        }}
+                        style={{ height: `${(suitableCount / chartYMax) * 100}%` }}
+                        className="w-full rounded-[8px] bg-[#A6F000] hover:brightness-95 transition-all cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        title={`Perlu diperhatikan: ${attentionCount}`}
+                        aria-label={`Perlu diperhatikan: ${attentionCount}`}
+                        onClick={() => {
+                          setHistoryFilter('caution');
+                          setShowHistorySheet(true);
+                        }}
+                        style={{ height: `${(attentionCount / chartYMax) * 100}%` }}
+                        className="w-full rounded-[8px] bg-[#007BFF] hover:brightness-95 transition-all cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        title={`Belum dievaluasi: ${unevaluatedCount}`}
+                        aria-label={`Belum dievaluasi: ${unevaluatedCount}`}
+                        onClick={() => {
+                          setHistoryFilter('avoid');
+                          setShowHistorySheet(true);
+                        }}
+                        style={{ height: `${(unevaluatedCount / chartYMax) * 100}%` }}
+                        className="w-full rounded-[8px] bg-[#083B66] hover:brightness-110 transition-all cursor-pointer"
+                      />
+                    </div>
                   </div>
-                  <div className="text-[13px] font-medium text-[#111827] mt-1.5 leading-snug">
-                    Perlu diperhatikan
+                </div>
+
+                {/* X-axis 2-line labels */}
+                <div className="flex items-start gap-2.5 mt-2">
+                  <div className="w-6 shrink-0" />
+                  <div className="flex-1 grid grid-cols-3 gap-3 text-center text-[11.5px] font-medium text-[#111827] leading-tight">
+                    <span>
+                      Berpotensi
+                      <br />
+                      Cocok
+                    </span>
+                    <span>
+                      Perlu
+                      <br />
+                      diperhatikan
+                    </span>
+                    <span>
+                      Belum
+                      <br />
+                      dievaluasi
+                    </span>
                   </div>
-                </button>
+                </div>
               </div>
 
               {/* Stomach Health Profile Card */}
@@ -980,13 +1100,13 @@ export const MobilePreview: React.FC = () => {
                       <X className="w-4.5 h-4.5 text-slate-500" />
                     </button>
                   </div>
-                  <div className="flex gap-2 mt-2.5">
+                  <div className="flex gap-1.5 mt-2.5 overflow-x-auto pb-0.5">
                     <button
                       type="button"
                       onClick={() => setHistoryFilter('all')}
-                      className={`px-3 py-1 rounded-lg text-[12px] font-semibold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                         historyFilter === 'all'
-                          ? 'bg-[#0066FF] text-white'
+                          ? 'bg-slate-900 text-white'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -994,14 +1114,36 @@ export const MobilePreview: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setHistoryFilter('risky')}
-                      className={`px-3 py-1 rounded-lg text-[12px] font-semibold cursor-pointer ${
-                        historyFilter === 'risky'
-                          ? 'bg-[#F97316] text-white'
+                      onClick={() => setHistoryFilter('safe')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                        historyFilter === 'safe'
+                          ? 'bg-[#4D7C0F] text-white'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >
-                      Perlu Diperhatikan (3)
+                      Berpotensi Cocok ({suitableCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryFilter('caution')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                        historyFilter === 'caution'
+                          ? 'bg-[#007BFF] text-white'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      Perlu diperhatikan ({attentionCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryFilter('avoid')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                        historyFilter === 'avoid'
+                          ? 'bg-[#083B66] text-white'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      Belum dievaluasi ({unevaluatedCount})
                     </button>
                   </div>
                 </div>
@@ -1101,21 +1243,21 @@ export const MobilePreview: React.FC = () => {
 const StatusPill: React.FC<{ status: ScanItem['status'] }> = ({ status }) => {
   if (status === 'safe') {
     return (
-      <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-semibold">
-        Aman
+      <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] text-[11px] font-semibold">
+        Berpotensi Cocok
       </span>
     );
   }
   if (status === 'caution') {
     return (
-      <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#FFEDD5] text-[#C2410C] text-[11px] font-semibold">
+      <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-semibold">
         Perlu Diperhatikan
       </span>
     );
   }
   return (
-    <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold">
-      Hindari
+    <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#E2E8F0] text-[#0F172A] text-[11px] font-semibold">
+      Belum Dievaluasi
     </span>
   );
 };
