@@ -1026,7 +1026,7 @@ class _EditableAvatar extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.10),
+                  color: const Color(0xFF1E3A8A).withValues(alpha:(0.10),
                   blurRadius: 14,
                   offset: const Offset(0, 6),
                 ),
@@ -1212,7 +1212,7 @@ class _StatCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF3B82F6).withOpacity(0.06),
+                color: const Color(0xFF3B82F6).withValues(alpha:(0.06),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -1288,7 +1288,7 @@ class StomachHealthCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.06),
+            color: const Color(0xFF3B82F6).withValues(alpha:(0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -1400,7 +1400,7 @@ class _TriggerChip extends StatelessWidget {
               child: Icon(
                 Icons.close_rounded,
                 size: 16,
-                color: textColor.withOpacity(0.85),
+                color: textColor.withValues(alpha:(0.85),
               ),
             ),
           ),
@@ -1499,7 +1499,7 @@ class ProfileCompactMenuCard extends StatelessWidget {
         border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha:(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -2756,7 +2756,7 @@ class _MainNavShellState extends State<MainNavShell> {
             borderRadius: BorderRadius.circular(38),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha:(0.08),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -2858,7 +2858,7 @@ class _CenterScanButton extends StatelessWidget {
       color: isActive ? const Color(0xFF0052CC) : const Color(0xFF0066FF),
       shape: const CircleBorder(),
       elevation: 4,
-      shadowColor: const Color(0xFF0066FF).withOpacity(0.35),
+      shadowColor: const Color(0xFF0066FF).withValues(alpha:(0.35),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),

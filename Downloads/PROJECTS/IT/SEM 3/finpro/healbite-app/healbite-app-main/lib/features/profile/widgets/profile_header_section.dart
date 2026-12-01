@@ -151,7 +151,7 @@ class _EditableAvatar extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1E3A8A).withOpacity(0.10),
+                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.10),
                   blurRadius: 14,
                   offset: const Offset(0, 6),
                 ),
@@ -189,21 +189,21 @@ class _EditableAvatar extends StatelessWidget {
       return Image.network(
         avatarUrl,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _FallbackInitials(name: name),
+        errorBuilder: (_, _, _) => _FallbackInitials(name: name),
       );
     }
     if (avatarUrl.startsWith('assets/')) {
       return Image.asset(
         avatarUrl,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _FallbackInitials(name: name),
+        errorBuilder: (_, _, _) => _FallbackInitials(name: name),
       );
     }
     if (avatarUrl.isNotEmpty && !avatarUrl.startsWith('preset:')) {
       return Image.file(
         File(avatarUrl),
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _FallbackInitials(name: name),
+        errorBuilder: (_, _, _) => _FallbackInitials(name: name),
       );
     }
     return _FallbackInitials(name: name, presetKey: avatarUrl);
@@ -219,30 +219,34 @@ class _FallbackInitials extends StatelessWidget {
     this.presetKey = '',
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final initials = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .take(2)
-        .map((part) => part.isNotEmpty ? part[0].toUpperCase() : '')
+  String _computeInitials(String rawName) {
+    final trimmed = rawName.trim();
+    if (trimmed.isEmpty) return 'HB';
+
+    final parts = trimmed.split(RegExp(r'\s+')).take(2);
+    final result = parts
+        .map((part) => part.isNotEmpty ? part.runes.first : null)
+        .whereType<int>()
+        .map((rune) => String.fromCharCode(rune).toUpperCase())
         .join();
 
-    Color bg = const Color(0xFFDBEAFE);
-    Color fg = const Color(0xFF1D4ED8);
-    if (presetKey == 'preset:peach') {
-      bg = const Color(0xFFFFEDD5);
-      fg = const Color(0xFFC2410C);
-    } else if (presetKey == 'preset:mint') {
-      bg = const Color(0xFFDCFCE7);
-      fg = const Color(0xFF15803D);
-    }
+    return result.isEmpty ? 'HB' : result;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = _computeInitials(name);
+    final (bg, fg) = switch (presetKey) {
+      'preset:peach' => (const Color(0xFFFFEDD5), const Color(0xFFC2410C)),
+      'preset:mint' => (const Color(0xFFDCFCE7), const Color(0xFF15803D)),
+      _ => (const Color(0xFFDBEAFE), const Color(0xFF1D4ED8)),
+    };
 
     return Container(
       color: bg,
       alignment: Alignment.center,
       child: Text(
-        initials.isEmpty ? 'HB' : initials,
+        initials,
         style: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,

@@ -30,7 +30,7 @@ class StomachHealthCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.06),
+            color: const Color(0xFF3B82F6).withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -55,7 +55,10 @@ class StomachHealthCard extends StatelessWidget {
                 onPressed: onTapEditCondition,
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF0066FF),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   minimumSize: const Size(44, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -110,11 +113,16 @@ class _TriggerChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isCool = item.tone == TriggerTone.coolSlate;
-    final Color bgColor =
-        isCool ? const Color(0xFFE5EDF8) : const Color(0xFFFCE8D5);
-    final Color textColor =
-        isCool ? const Color(0xFF334155) : const Color(0xFF475569);
+    final (bgColor, textColor) = switch (item.tone) {
+      TriggerTone.coolSlate => (
+          const Color(0xFFE5EDF8),
+          const Color(0xFF334155),
+        ),
+      _ => (
+          const Color(0xFFFCE8D5),
+          const Color(0xFF475569),
+        ),
+    };
 
     return Container(
       padding: const EdgeInsets.only(left: 14, right: 8, top: 7, bottom: 7),
@@ -142,7 +150,7 @@ class _TriggerChip extends StatelessWidget {
               child: Icon(
                 Icons.close_rounded,
                 size: 16,
-                color: textColor.withOpacity(0.85),
+                color: textColor.withValues(alpha: 0.85),
               ),
             ),
           ),
@@ -159,16 +167,19 @@ class _AddTriggerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const pillRadius = BorderRadius.all(Radius.circular(999));
+
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      borderRadius: pillRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: pillRadius,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: pillRadius,
             border: Border.all(
               color: const Color(0xFF3B82F6),
               width: 1.2,

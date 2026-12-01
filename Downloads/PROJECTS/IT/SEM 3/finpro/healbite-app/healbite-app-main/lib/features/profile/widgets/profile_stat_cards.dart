@@ -59,23 +59,27 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const borderRadius = BorderRadius.all(Radius.circular(18));
+
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: borderRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: borderRadius,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: borderRadius,
             border: Border.all(
               color: const Color(0xFF93C5FD),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF3B82F6).withOpacity(0.06),
+                color: const Color(0xFF3B82F6).withValues(alpha: 0.06),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

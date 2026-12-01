@@ -146,9 +146,9 @@ class ProfileScreen extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (context, setModalState) {
+          builder: (sheetContext, setModalState) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
               child: Column(
@@ -183,33 +183,41 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  ...options.map(
-                    (option) => RadioListTile<String>(
-                      value: option,
-                      groupValue: selected,
-                      activeColor: const Color(0xFF0066FF),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        option,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setModalState(() => selected = value);
-                        }
-                      },
+                  RadioGroup<String>(
+                    groupValue: selected,
+                    onChanged: (value) {
+                      if (value != null) {
+                        setModalState(() => selected = value);
+                      }
+                    },
+                    child: Column(
+                      children: options
+                          .map(
+                            (option) => RadioListTile<String>(
+                              value: option,
+                              activeColor: const Color(0xFF0066FF),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                option,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        onSave(selected);
-                        Navigator.pop(context);
+                      onPressed: () async {
+                        await onSave(selected);
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
                       },
                       child: const Text('Simpan Perubahan'),
                     ),
@@ -236,103 +244,114 @@ class ProfileScreen extends ConsumerWidget {
       'Cokelat',
     ];
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            14,
-            20,
-            MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD1D5DB),
-                    borderRadius: BorderRadius.circular(999),
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (sheetContext) {
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              MediaQuery.viewInsetsOf(sheetContext).bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD1D5DB),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Tambah Pemicu Pribadi',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+                const SizedBox(height: 16),
+                const Text(
+                  'Tambah Pemicu Pribadi',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: textController,
-                autofocus: true,
-                textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  hintText: 'Contoh: Seblak, Teh Manis, Cokelat...',
-                ),
-                onSubmitted: (val) {
-                  if (val.trim().isNotEmpty) {
-                    onAdd(val.trim());
-                    Navigator.pop(context);
-                  }
-                },
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Saran cepat:',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B7280),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: quickSuggestions.map((item) {
-                  return ActionChip(
-                    label: Text(item),
-                    backgroundColor: const Color(0xFFF3F4F6),
-                    side: BorderSide.none,
-                    onPressed: () {
-                      onAdd(item);
-                      Navigator.pop(context);
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    final value = textController.text.trim();
-                    if (value.isNotEmpty) {
-                      onAdd(value);
-                      Navigator.pop(context);
+                const SizedBox(height: 12),
+                TextField(
+                  controller: textController,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    hintText: 'Contoh: Seblak, Teh Manis, Cokelat...',
+                  ),
+                  onSubmitted: (val) async {
+                    final trimmed = val.trim();
+                    if (trimmed.isNotEmpty) {
+                      await onAdd(trimmed);
+                      if (sheetContext.mounted) {
+                        Navigator.pop(sheetContext);
+                      }
                     }
                   },
-                  child: const Text('Tambahkan'),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+                const SizedBox(height: 14),
+                const Text(
+                  'Saran cepat:',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: quickSuggestions.map((item) {
+                    return ActionChip(
+                      label: Text(item),
+                      backgroundColor: const Color(0xFFF3F4F6),
+                      side: BorderSide.none,
+                      onPressed: () async {
+                        await onAdd(item);
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final value = textController.text.trim();
+                      if (value.isNotEmpty) {
+                        await onAdd(value);
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
+                      }
+                    },
+                    child: const Text('Tambahkan'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    } finally {
+      textController.dispose();
+    }
   }
 
   Future<void> _confirmLogout(
@@ -341,28 +360,28 @@ class ProfileScreen extends ConsumerWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Keluar dari HealBite?'),
         content: const Text(
           'Anda perlu masuk kembali untuk mengakses riwayat scan dan profil lambung Anda.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),
             ),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Logout'),
           ),
         ],
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       await onLogout();
     }
   }

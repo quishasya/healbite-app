@@ -17,21 +17,32 @@ class MainNavShell extends StatefulWidget {
 }
 
 class _MainNavShellState extends State<MainNavShell> {
-  late int _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-  }
-
-  final List<Widget> _pages = const [
+  static const List<Widget> _pages = [
     HomeScreen(),
     ScannerScreen(),
     ProfileScreen(),
   ];
 
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, _pages.length - 1);
+  }
+
+  @override
+  void didUpdateWidget(covariant MainNavShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialIndex != widget.initialIndex) {
+      setState(() {
+        _currentIndex = widget.initialIndex.clamp(0, _pages.length - 1);
+      });
+    }
+  }
+
   void _onSelectTab(int index) {
+    if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
   }
 
@@ -53,7 +64,7 @@ class _MainNavShellState extends State<MainNavShell> {
             borderRadius: BorderRadius.circular(38),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -101,38 +112,40 @@ class _NavItemButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final activeColor = isSelected
+        ? const Color(0xFF1D4ED8)
+        : const Color(0xFF374151);
+
     return Material(
       color: isSelected ? const Color(0xFFDBEAFE) : Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
+        child: SizedBox(
           width: 72,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 24,
-                color: isSelected
-                    ? const Color(0xFF1D4ED8)
-                    : const Color(0xFF1F2937),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? const Color(0xFF1D4ED8)
-                      : const Color(0xFF374151),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 24,
+                  color: isSelected ? const Color(0xFF1D4ED8) : const Color(0xFF1F2937),
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: activeColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -151,11 +164,13 @@ class _CenterScanButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const scanBlue = Color(0xFF0066FF);
+
     return Material(
-      color: isActive ? const Color(0xFF0052CC) : const Color(0xFF0066FF),
+      color: isActive ? const Color(0xFF0052CC) : scanBlue,
       shape: const CircleBorder(),
       elevation: 4,
-      shadowColor: const Color(0xFF0066FF).withOpacity(0.35),
+      shadowColor: scanBlue.withValues(alpha: 0.35),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
