@@ -6,10 +6,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'core/constants/app_data.dart';
 import 'core/theme/app_theme.dart';
+import 'features/scanner/screens/scanner_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await Firebase.initializeApp();
+
   runApp(const ProviderScope(child: HealbiteApp()));
 }
 
@@ -27,7 +30,8 @@ class HealbiteApp extends StatelessWidget {
   }
 }
 
-/// Menentukan layar awal berdasarkan status login & onboarding user
+/// Menentukan layar awal berdasarkan status login
+/// dan onboarding user.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -43,15 +47,16 @@ class AuthGate extends StatelessWidget {
         }
 
         final user = authSnapshot.data;
+
+        // User belum login.
         if (user == null) {
           return const Placeholder();
         }
 
-        // Pastikan katalog produk di Firestore sudah terisi saat user login
+        // Pastikan katalog produk tersedia.
         AppData.seedInitialProducts();
 
-        // Cek apakah user sudah menyelesaikan kuesioner onboarding
-
+        // Cek status onboarding user.
         return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
               .collection('users')
@@ -73,13 +78,16 @@ class AuthGate extends StatelessWidget {
             }
 
             final data = userDocSnapshot.data?.data();
+
             final isCompleted = data?['isOnboardingCompleted'] == true;
 
+            // User belum menyelesaikan onboarding.
             if (!isCompleted) {
               return const Placeholder();
             }
 
-            return const Placeholder();
+            // User sudah login dan onboarding selesai.
+            return const ScannerScreen();
           },
         );
       },
