@@ -14,7 +14,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(seconds: 5), () {
       if (mounted) {
         setState(() => _showWelcome = true);
       }
@@ -31,8 +31,8 @@ class _SplashScreenState extends State<SplashScreen> {
       backgroundColor: Colors.white,
       body: Center(
         child: Image.asset(
-          'assets/logo-h.png', // sesuaikan dengan nama file logo di folder assets/ kamu
-          width: 110,
+          'assets/healbite_splash.gif',
+          width: 200,
         ),
       ),
     );

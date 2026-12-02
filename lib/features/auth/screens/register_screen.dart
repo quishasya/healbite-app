@@ -1,11 +1,11 @@
 ﻿// [AREA ANGGOTA 1 - Asya] Register Screen (Email, Kata Sandi, Nomor Telepon)
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healbite_app/features/auth/screens/login_screen.dart';
 import '../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_text_field.dart';
-import 'login_screen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});

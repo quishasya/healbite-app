@@ -1,8 +1,8 @@
 ﻿// [AREA ANGGOTA 1 - Asya] Welcome Screen (Maskot Healbite, tombol Masuk & Daftar)
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:healbite_app/features/auth/screens/login_screen.dart';
 import '../../../core/theme/app_theme.dart';
-import 'login_screen.dart';
 import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -22,15 +22,14 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  // Image.asset(
+                  //   'assets/healbite_splash.gif',
+                  //   height: 44,
+                  //   fit: BoxFit.contain,
+                  // ),
+                  // const SizedBox(height: 24),
                   Image.asset(
-                    'assets/healbite-splash.gif',
-                    height: 44,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(height: 24),
-                  // Coba load gambar aset jika ada, jika belum ada tampilkan karakter placeholder lucu
-                  Image.asset(
-                    'assets/mascot-healbite.png',
+                    'assets/healbite_splash.gif',
                     height: 170,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(

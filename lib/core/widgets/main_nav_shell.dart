@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healbite_app/features/scanner/screens/scanner_screen.dart';
 import '../theme/app_theme.dart';
 import '../../features/home/screens/home_screen.dart';
-import '../../features/scanner/screens/scanner_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 
 // index tab yang sedang aktif (0 = Beranda, 1 = Scanner, 2 = Profil)
