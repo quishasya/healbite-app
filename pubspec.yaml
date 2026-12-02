@@ -3,6 +3,12 @@ description: Aplikasi pendamping jajan aman untuk kondisi lambung.
 publish_to: 'none'
 version: 1.0.0+1
 
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/HealBite_Icon.png"
+  min_sdk_android: 21
+
 environment:
   sdk: ^3.10.0
 
@@ -24,6 +30,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
