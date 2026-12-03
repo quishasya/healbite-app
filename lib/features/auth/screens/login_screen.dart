@@ -57,28 +57,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+
           child: Form(
             key: _formKey,
             child: Column(
               children: [
-                const AuthHeader(imagePath: 'assets/auth-header.png'),
-                const Center(child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Masuk ke '
-                        ),
-                        Text(
-                          'Healbite',
-                          style: TextStyle(
-                            color: AppColors.primary
+                const Center(
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Masuk ke ',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        )
-                      ],
-                    )
-                  ],
-                )),
+                          Text(
+                            'Healbite',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Siap jajan tanpa drama hari ini?',
+                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 36),
                 AuthTextField(
                   label: 'Email',

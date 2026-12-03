@@ -24,7 +24,7 @@ class HomeHeaderBanner extends StatelessWidget {
 
   String _getDynamicTip() {
     if (foodTriggers.isEmpty) {
-      return 'Hindari kopi susu saat perut kosong & makanan pedas.';
+      return 'Kami belum tau nih kamu harus hindari makanan apa, isi dulu di profile yah!';
     }
     final joined = foodTriggers.take(2).join(' & ').toLowerCase();
     return 'Hindari $joined saat perut kosong agar lambung tetap nyaman.';
@@ -39,7 +39,7 @@ class HomeHeaderBanner extends StatelessWidget {
       children: [
         // 1. Logo Header Healbite
         Image.asset(
-          'assets/auth-header.png',
+          'assets/logo-healbite.png',
           height: 32,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => Text(
@@ -155,25 +155,6 @@ class HomeHeaderBanner extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-
-            // Ilustrasi Maskot di Pojok Kanan Bawah (agak keluar dari box seperti Figma)
-            Positioned(
-              right: 4,
-              bottom: -6,
-              child: Image.asset(
-                'assets/mascot-home.png',
-                width: 118,
-                height: 118,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Image.asset(
-                  'assets/mascot-healbite.png',
-                  width: 110,
-                  height: 110,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
               ),
             ),
           ],

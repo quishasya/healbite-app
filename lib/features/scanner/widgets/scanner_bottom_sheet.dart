@@ -64,10 +64,10 @@ class ScannerProductBottomSheet extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  ScannerInfoCard(
+                  const ScannerInfoCard(
                     icon: Icons.check_circle_rounded,
-                    iconColor: const Color(0xFF28A65A),
-                    backgroundColor: const Color(0xFFF4FCF6),
+                    iconColor: Color(0xFF28A65A),
+                    backgroundColor: Color(0xFFF4FCF6),
                     title: 'Ringkasan Nutrisi',
                     description:
                         'Informasi nutrisi ditampilkan berdasarkan data produk yang tersedia.',

@@ -1,8 +1,7 @@
 class UserProfileModel {
   final String uid;
   final String name;
-  final String occupation;
-  final String age;
+  final String email;
   final String stomachCondition;
   final List<String> foodTriggers;
   final String specialNote;
@@ -10,8 +9,7 @@ class UserProfileModel {
   const UserProfileModel({
     required this.uid,
     required this.name,
-    required this.occupation,
-    required this.age,
+    required this.email,
     required this.stomachCondition,
     required this.foodTriggers,
     required this.specialNote,
@@ -21,17 +19,13 @@ class UserProfileModel {
     final data = map ?? {};
     return UserProfileModel(
       uid: uid,
-      name: (data['name'] ?? 'Kinan').toString(),
-      occupation: (data['occupation'] ?? 'Pelajar').toString(),
-      age: (data['age'] ?? '19').toString(),
-      stomachCondition:
-          (data['stomachCondition'] ?? 'Maag / Gastritis').toString(),
-      foodTriggers: List<String>.from(
-        data['foodTriggers'] ?? ['Kopi Susu', 'Gorengan', 'Pedas'],
-      ),
-      specialNote: (data['specialNote'] ??
-              'Mual kalau minum kopi saat perut kosong')
-          .toString(),
+      name: (data['name'] ?? '').toString(),
+      email: (data['email'] ?? '').toString(),
+      stomachCondition: (data['stomachCondition'] ?? '').toString(),
+      foodTriggers: data['foodTriggers'] != null
+          ? List<String>.from(data['foodTriggers'])
+          : const [],
+      specialNote: (data['specialNote'] ?? '').toString(),
     );
   }
 }

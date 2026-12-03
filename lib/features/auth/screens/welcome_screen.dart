@@ -22,52 +22,15 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Image.asset(
-                  //   'assets/healbite_splash.gif',
-                  //   height: 44,
-                  //   fit: BoxFit.contain,
-                  // ),
-                  // const SizedBox(height: 24),
                   Image.asset(
-                    'assets/healbite_splash.gif',
+                    'assets/auth-header.png',
+                    height: 80,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 14),
+                  Image.asset(
+                    'assets/mascot-healbite.png',
                     height: 170,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        width: 150,
-                        height: 150,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFF1D7AFC), Color(0xFF0052CC)],
-                          ),
-                          borderRadius: BorderRadius.circular(48),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.25),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                CircleAvatar(radius: 10, backgroundColor: Colors.white),
-                                SizedBox(width: 24),
-                                CircleAvatar(radius: 10, backgroundColor: Colors.white),
-                              ],
-                            ),
-                            SizedBox(height: 14),
-                            Icon(Icons.sentiment_satisfied_alt_rounded,
-                                color: Colors.white, size: 36),
-                          ],
-                        ),
-                      );
-                    },
                   ),
                 ],
               ),

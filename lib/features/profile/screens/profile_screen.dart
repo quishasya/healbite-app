@@ -2,11 +2,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:healbite_app/features/profile/widgets/profile_header_section.dart';
 import '../models/user_profile_model.dart';
 import '../services/profile_service.dart';
 import '../widgets/profile_dialogs.dart';
-import '../widgets/profile_header_section.dart';
-import '../widgets/scan_summary_chart.dart';
 import '../widgets/stomach_health_card.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -57,7 +56,6 @@ class ProfileScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const SizedBox(width: 40),
                           Text(
                             'Profil Saya',
                             style: GoogleFonts.plusJakartaSans(
@@ -82,33 +80,12 @@ class ProfileScreen extends StatelessWidget {
 
                     // 1. Header Avatar + Info User
                     ProfileHeaderSection(
+                      email: profile.email,
                       name: profile.name,
-                      occupation: profile.occupation,
-                      age: profile.age,
                       stomachCondition: profile.stomachCondition,
                       photoUrl: user.photoURL,
                     ),
                     const SizedBox(height: 20),
-
-                    // 2. Grafik Batang Riwayat Scan
-                    StreamBuilder<ScanStatsModel>(
-                      stream: service.streamScanStats(user.uid),
-                      builder: (context, scanSnap) {
-                        final stats = scanSnap.data ??
-                            const ScanStatsModel(
-                              suitable: 38,
-                              caution: 16,
-                              unevaluated: 7,
-                            );
-
-                        return ScanSummaryChart(
-                          suitableCount: stats.suitable,
-                          cautionCount: stats.caution,
-                          unevaluatedCount: stats.unevaluated,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
 
                     // 3. Card Profil Kesehatan Lambung
                     StomachHealthCard(

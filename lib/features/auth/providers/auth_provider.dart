@@ -19,6 +19,7 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
     required String email,
     required String password,
     required String phone,
+    required String name, // <-- Parameter name sudah diterima di sini
   }) async {
     state = const AsyncLoading();
     try {
@@ -28,10 +29,10 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
       );
 
       final uid = credential.user!.uid;
-      final defaultName = email.split('@').first;
 
+      // SIMPAN KE FIRESTORE MENGGUNAKAN VARIABEL name DARI FORM
       await _firestore.collection('users').doc(uid).set({
-        'name': defaultName,
+        'name': name.trim(), // <-- Perbaikan di sini (pakai input user)
         'email': email.trim(),
         'phone': phone.trim(),
         'isOnboardingCompleted': false,

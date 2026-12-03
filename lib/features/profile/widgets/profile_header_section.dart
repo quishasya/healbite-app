@@ -4,33 +4,24 @@ import '../../../core/theme/app_theme.dart';
 
 class ProfileHeaderSection extends StatelessWidget {
   final String name;
-  final String occupation;
-  final String age;
+  final String email; 
   final String stomachCondition;
   final String? photoUrl;
 
   const ProfileHeaderSection({
     super.key,
     required this.name,
-    required this.occupation,
-    required this.age,
+    required this.email,
     required this.stomachCondition,
     this.photoUrl,
   });
 
   @override
   Widget build(BuildContext context) {
-    final subtitleParts = <String>[
-      if (occupation.trim().isNotEmpty) occupation.trim(),
-      if (age.trim().isNotEmpty) '${age.trim()} tahun',
-    ];
-    final subtitleText =
-        subtitleParts.isEmpty ? 'Pelajar • 19 tahun' : subtitleParts.join(' • ');
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Avatar Bulat
+        // Avatar
         Container(
           width: 78,
           height: 78,
@@ -54,7 +45,7 @@ class ProfileHeaderSection extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Center(
                       child: Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'K',
+                        name.isNotEmpty ? name[0].toUpperCase() : 'H',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
@@ -67,13 +58,12 @@ class ProfileHeaderSection extends StatelessWidget {
         ),
         const SizedBox(width: 16),
 
-        // Nama, Subjudul, dan Pill Badge Kondisi Lambung
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name.isEmpty ? 'Kinan' : name,
+                name.isEmpty ? 'Pengguna Healbite' : name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
@@ -83,14 +73,17 @@ class ProfileHeaderSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                subtitleText,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF6F767E),
+              if (email.isNotEmpty)
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF6F767E),
+                  ),
                 ),
-              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -102,7 +95,7 @@ class ProfileHeaderSection extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Profil Aktif: ${stomachCondition.isEmpty ? 'Maag / Gastritis' : stomachCondition}',
+                  'Profil Aktif: ${stomachCondition.isEmpty ? 'GERD / Maag' : stomachCondition}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(

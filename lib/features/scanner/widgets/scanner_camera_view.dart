@@ -13,6 +13,7 @@ class ScannerCameraView extends StatelessWidget {
     required this.isLoading,
     required this.onToggleTorch,
     required this.onSwitchCamera,
+    required this.onAskAI,
   });
 
   final MobileScannerController controller;
@@ -21,6 +22,7 @@ class ScannerCameraView extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onToggleTorch;
   final VoidCallback onSwitchCamera;
+  final VoidCallback onAskAI;
 
   @override
   Widget build(BuildContext context) {
@@ -29,20 +31,12 @@ class ScannerCameraView extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Camera preview
           MobileScanner(controller: controller, onDetect: onDetect),
 
-          // Dark overlay and scan frame
           const ScannerOverlay(),
 
-          // Sparkle button
-          Positioned(
-            top: 18,
-            right: 18,
-            child: _SparkleButton(onTap: onToggleTorch),
-          ),
+          Positioned(top: 18, right: 18, child: _SparkleButton(onTap: onAskAI)),
 
-          // Scan instruction
           const Positioned(
             left: 20,
             right: 20,
@@ -59,7 +53,6 @@ class ScannerCameraView extends StatelessWidget {
             ),
           ),
 
-          // Camera controls
           Positioned(
             left: 0,
             right: 0,
@@ -71,7 +64,6 @@ class ScannerCameraView extends StatelessWidget {
             ),
           ),
 
-          // Loading overlay
           if (isLoading)
             Container(
               color: Colors.black54,
