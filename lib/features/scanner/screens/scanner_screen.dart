@@ -99,10 +99,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Future<void> _switchCamera() async {
     await _cameraController.switchCamera();
   }
+
   // back
   void _goBack() {
-  ref.read(navIndexProvider.notifier).state = 0;
-}
+    ref.read(navIndexProvider.notifier).state = 0;
+  }
 
   // ask AI
   Future<void> _openChatGPT() async {
@@ -155,15 +156,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Widget build(BuildContext context) {
     final scannerState = ref.watch(scannerProvider);
 
-    ref.listen<ScannerState>(scannerProvider, (previous, next) {
-      if (next.status == ScannerStatus.success &&
-          next.product != null) {
+    ref.listen<ScannerState>(scannerProvider, (previous, next) async {
+      if (next.status == ScannerStatus.success && next.product != null) {
         _lastScannedProduct = next.product!;
 
-        // simpan riwayat scan ke Firestore.
-        _historyService.saveScanResult(next.product!);
+        // Tunggu hasil cek pemicu & simpan ke Firestore
+        final scanResult = await _historyService.saveScanResult(next.product!);
 
-        _showProductSheet(next.product!);
+        if (!mounted) return;
+        _showProductSheet(next.product!, warningMessage: scanResult.warning);
       }
 
       if (next.status == ScannerStatus.notFound) {
@@ -237,7 +238,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   // product sheet bottom
-  void _showProductSheet(FoodProduct product) {
+  void _showProductSheet(FoodProduct product, {String? warningMessage}) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -245,6 +246,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       builder: (sheetContext) {
         return ScannerProductBottomSheet(
           product: product,
+          warningMessage: warningMessage,
           onScanAgain: () {
             Navigator.pop(sheetContext);
             _scanAgain();
@@ -256,7 +258,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     });
   }
 
-  // error 
+  // error
   void _showMessageSheet({
     required String title,
     required String message,

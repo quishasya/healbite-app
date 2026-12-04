@@ -12,11 +12,13 @@ class ScannerProductBottomSheet extends StatelessWidget {
     required this.product,
     required this.onScanAgain,
     this.onViewDetail,
+    this.warningMessage,
   });
 
   final FoodProduct product;
   final VoidCallback onScanAgain;
   final VoidCallback? onViewDetail;
+  final String? warningMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +29,7 @@ class ScannerProductBottomSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(28),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
@@ -52,10 +52,7 @@ class ScannerProductBottomSheet extends StatelessWidget {
 
             const SizedBox(height: 18),
 
-            const Divider(
-              color: Color(0xFFE7E7E7),
-              height: 1,
-            ),
+            const Divider(color: Color(0xFFE7E7E7), height: 1),
 
             const SizedBox(height: 12),
 
@@ -64,6 +61,54 @@ class ScannerProductBottomSheet extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
+                  // Kotak Peringatan Pemicu Lambung (Muncul jika tidak aman)
+                  // Kotak Status Keamanan (Muncul Hijau jika Aman, Oranye jika Waspada)
+                  if (warningMessage != null) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: warningMessage!.startsWith('Aman')
+                            ? const Color(0xFFF4FCF6) // Hijau lembut
+                            : const Color(0xFFFFF4E5), // Oranye lembut
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: warningMessage!.startsWith('Aman')
+                              ? const Color(0xFF28A65A) // Border Hijau
+                              : const Color(0xFFFFB74D), // Border Oranye
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            warningMessage!.startsWith('Aman')
+                                ? Icons.check_circle_rounded
+                                : Icons.warning_amber_rounded,
+                            color: warningMessage!.startsWith('Aman')
+                                ? const Color(0xFF28A65A)
+                                : const Color(0xB45309),
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              warningMessage!,
+                              style: TextStyle(
+                                color: warningMessage!.startsWith('Aman')
+                                    ? const Color(0xFF1E7E34)
+                                    : const Color(0xFFB45309),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   const ScannerInfoCard(
                     icon: Icons.check_circle_rounded,
                     iconColor: Color(0xFF28A65A),
@@ -79,10 +124,9 @@ class ScannerProductBottomSheet extends StatelessWidget {
                     icon: Icons.info_rounded,
                     iconColor: const Color(0xFF202020),
                     title: 'Tentang Makanan',
-                    description:
-                        product.ingredients?.trim().isNotEmpty == true
-                            ? product.ingredients!
-                            : 'Informasi komposisi belum tersedia.',
+                    description: product.ingredients?.trim().isNotEmpty == true
+                        ? product.ingredients!
+                        : 'Informasi komposisi belum tersedia.',
                   ),
 
                   const SizedBox(height: 12),
@@ -108,17 +152,11 @@ class ScannerProductBottomSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: onScanAgain,
-                    icon: const Icon(
-                      Icons.refresh_rounded,
-                      size: 18,
-                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('Scan Lagi'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: healbiteBlue,
-                      side: const BorderSide(
-                        color: healbiteBlue,
-                        width: 1.5,
-                      ),
+                      side: const BorderSide(color: healbiteBlue, width: 1.5),
                       padding: const EdgeInsets.symmetric(
                         vertical: 14,
                         horizontal: 8,
@@ -134,12 +172,9 @@ class ScannerProductBottomSheet extends StatelessWidget {
 
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: onViewDetail ??
-                        () => _showProductDetail(context),
-                    icon: const Icon(
-                      Icons.more_vert_rounded,
-                      size: 18,
-                    ),
+                    onPressed:
+                        onViewDetail ?? () => _showProductDetail(context),
+                    icon: const Icon(Icons.more_vert_rounded, size: 18),
                     label: const Text('Lihat Detail'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: healbiteBlue,
@@ -174,18 +209,9 @@ class ScannerProductBottomSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _DetailItem(
-                  title: 'Nama Produk',
-                  value: product.name,
-                ),
-                _DetailItem(
-                  title: 'Merek',
-                  value: product.brand ?? '-',
-                ),
-                _DetailItem(
-                  title: 'Barcode',
-                  value: product.barcode,
-                ),
+                _DetailItem(title: 'Nama Produk', value: product.name),
+                _DetailItem(title: 'Merek', value: product.brand ?? '-'),
+                _DetailItem(title: 'Barcode', value: product.barcode),
                 _DetailItem(
                   title: 'Energi',
                   value: _formatNutrient(product.energyKcal, 'kkal'),
@@ -196,10 +222,7 @@ class ScannerProductBottomSheet extends StatelessWidget {
                 ),
                 _DetailItem(
                   title: 'Karbohidrat',
-                  value: _formatNutrient(
-                    product.carbohydrates,
-                    'g',
-                  ),
+                  value: _formatNutrient(product.carbohydrates, 'g'),
                 ),
                 _DetailItem(
                   title: 'Lemak',
@@ -234,10 +257,7 @@ class ScannerProductBottomSheet extends StatelessWidget {
 }
 
 class ScannerProductHeader extends StatelessWidget {
-  const ScannerProductHeader({
-    super.key,
-    required this.product,
-  });
+  const ScannerProductHeader({super.key, required this.product});
 
   final FoodProduct product;
 
@@ -312,10 +332,7 @@ class ScannerProductHeader extends StatelessWidget {
                     : 'Informasi makanan',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF999999),
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: Color(0xFF999999), fontSize: 13),
               ),
 
               const SizedBox(height: 12),
@@ -369,10 +386,7 @@ class ScannerNutritionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
         color: const Color(0xFFDCEAFF),
         borderRadius: BorderRadius.circular(10),
@@ -383,16 +397,10 @@ class ScannerNutritionChip extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 13,
-                color: iconColor,
-              ),
+              Icon(icon, size: 13, color: iconColor),
               const SizedBox(width: 4),
               Text(
-                value == null
-                    ? '-'
-                    : value!.toStringAsFixed(0),
+                value == null ? '-' : value!.toStringAsFixed(0),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -406,10 +414,7 @@ class ScannerNutritionChip extends StatelessWidget {
 
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Color(0xFF8A8A8A),
-            ),
+            style: const TextStyle(fontSize: 10, color: Color(0xFF8A8A8A)),
           ),
         ],
       ),
@@ -458,11 +463,7 @@ class ScannerInfoCard extends StatelessWidget {
               color: iconColor.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 20,
-            ),
+            child: Icon(icon, color: iconColor, size: 20),
           ),
 
           const SizedBox(width: 12),
@@ -500,10 +501,7 @@ class ScannerInfoCard extends StatelessWidget {
 }
 
 class _DetailItem extends StatelessWidget {
-  const _DetailItem({
-    required this.title,
-    required this.value,
-  });
+  const _DetailItem({required this.title, required this.value});
 
   final String title;
   final String value;
@@ -515,20 +513,11 @@ class _DetailItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-            ),
-          ),
+          Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
           const SizedBox(height: 3),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF202020),
-            ),
+            style: const TextStyle(fontSize: 14, color: Color(0xFF202020)),
           ),
         ],
       ),
