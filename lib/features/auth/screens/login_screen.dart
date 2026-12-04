@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/auth_header.dart';
 import '../widgets/auth_text_field.dart';
 import '../screens/register_screen.dart';
 

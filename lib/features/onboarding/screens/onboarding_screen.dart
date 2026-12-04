@@ -11,14 +11,14 @@ class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
 
   static const _triggers = [
-    '🌶️ Makanan Pedas',
-    '☕ Kopi & Kafein',
-    '🍋 Makanan Asam',
-    '🥤 Minuman Bersoda',
-    '🍟 Gorengan & Berlemak',
-    '🍫 Cokelat',
-    '🥛 Produk Susu',
-    '🧄 Bawang & Rempah Tajam',
+    'Makanan Pedas',
+    'Kopi & Kafein',
+    'Makanan Asam',
+    'Minuman Bersoda',
+    'Gorengan & Berlemak',
+    'Cokelat',
+    'Produk Susu',
+    'Bawang & Rempah Tajam',
   ];
 
   @override

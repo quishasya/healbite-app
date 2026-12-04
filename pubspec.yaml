@@ -6,7 +6,7 @@ version: 1.0.0+1
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/testicon.png"
+  image_path: "assets/healbite-icon.png"
 
 environment:
   sdk: ^3.10.0

@@ -1,129 +1,83 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/widgets/food_tag_chip.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/healbite_card.dart';
 
 class RecentScansSection extends StatelessWidget {
   final String uid;
-
-  const RecentScansSection({
-    super.key,
-    required this.uid,
-  });
+  const RecentScansSection({super.key, required this.uid});
 
   @override
   Widget build(BuildContext context) {
-    final stream = FirebaseFirestore.instance
-        .collection('users')
-        .doc(uid)
-        .collection('scan_history')
-        .orderBy('createdAt', descending: true)
-        .limit(3)
-        .snapshots();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Riwayat Scan Terakhir',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF1A1D1F),
-          ),
-        ),
+        Text('Riwayat Scan Terakhir', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF1A1D1F))),
         const SizedBox(height: 12),
-
-        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: stream,
+        StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('users').doc(uid).collection('scan_history').orderBy('timestamp', descending: true).limit(5).snapshots(),
           builder: (context, snapshot) {
-
-            // Loading
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(),
+              return const Center(child: Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator(strokeWidth: 2)));
+            }
+            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+              return HealbiteCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(children: [
+                  const Icon(Icons.history_rounded, color: Colors.grey, size: 24),
+                  const SizedBox(width: 12),
+                  Text('Belum ada riwayat scan makanan.', style: GoogleFonts.plusJakartaSans(fontSize: 13, color: const Color(0xFF6F767E), fontWeight: FontWeight.w500)),
+                ]),
               );
             }
 
-            // Error
-            if (snapshot.hasError) {
-              return const Text('Gagal memuat riwayat scan.');
-            }
+            final docs = snapshot.data!.docs;
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: docs.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final data = docs[index].data() as Map<String, dynamic>;
+                final foodName = data['foodName'] ?? 'Makanan';
+                final status = data['status'] ?? 'Aman';
+                final isAman = status.toString().toLowerCase() == 'aman';
 
-            final docs = snapshot.data?.docs ?? [];
-
-            // Empty state
-            if (docs.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(
-                  child: Text('Belum ada riwayat scan.'),
-                ),
-              );
-            }
-
-            return Column(
-              children: docs.map((doc) {
-                final data = doc.data();
-
-                final name =
-                    (data['foodName'] ?? 'Makanan').toString();
-
-                final status =
-                    (data['status'] ?? 'Aman').toString();
-
-                final isSafe = status.toLowerCase() == 'aman' ||
-                    status.toLowerCase() == 'cocok';
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: HealbiteCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    borderRadius: 16,
-                    child: Row(
-                      children: [
-                        Icon(
-                          isSafe
-                              ? Icons.check_circle_rounded
-                              : Icons.error_rounded,
-                          color: isSafe
-                              ? const Color(0xFF16A34A)
-                              : const Color(0xFFEA580C),
-                          size: 22,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1A1D1F),
+                return HealbiteCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(children: [
+                          const Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 20),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              foodName,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF1A1D1F)),
                             ),
                           ),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: isAman ? const Color(0xFFE6F7ED) : const Color(0xFFFFF8EC),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(width: 8),
-                        FoodTagChip(
-                          label: isSafe ? 'Aman' : 'Waspada',
-                          backgroundColor: isSafe
-                              ? const Color(0xFFE6F7ED)
-                              : const Color(0xFFFFEDD5),
-                          textColor: isSafe
-                              ? const Color(0xFF15803D)
-                              : const Color(0xFFC2410C),
+                        child: Text(
+                          status,
+                          style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600, color: isAman ? const Color(0xFF15803D) : const Color(0xFFB45309)),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 );
-              }).toList(),
+              },
             );
           },
         ),

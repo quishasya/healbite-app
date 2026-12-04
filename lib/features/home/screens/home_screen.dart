@@ -1,8 +1,11 @@
 ﻿import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
 import '../../profile/models/user_profile_model.dart';
 import '../../profile/services/profile_service.dart';
-import '../widgets/daily_trigger_reminder.dart';
+import '../../scanner/providers/scan_history_provider.dart';
+
+import '../widgets/weekly_scan_card.dart';
 import '../widgets/home_header_banner.dart';
 import '../widgets/recent_scans_section.dart';
 import '../widgets/safe_food_recommendations.dart';
@@ -10,14 +13,12 @@ import '../widgets/safe_food_recommendations.dart';
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onNavigateToScan;
 
-  const HomeScreen({
-    super.key,
-    this.onNavigateToScan,
-  });
+  const HomeScreen({super.key, this.onNavigateToScan});
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+
     if (user == null) {
       return const Scaffold(
         body: Center(child: Text('Silakan login terlebih dahulu.')),
@@ -25,6 +26,7 @@ class HomeScreen extends StatelessWidget {
     }
 
     final profileService = ProfileService();
+    final scanHistoryProvider = ScanHistoryProvider();
 
     return Scaffold(
       body: Container(
@@ -56,25 +58,39 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. Header Banner Biru + Maskot
+                    // 1. Header Banner
                     HomeHeaderBanner(
                       userName: profile.name,
                       stomachCondition: profile.stomachCondition,
                       foodTriggers: profile.foodTriggers,
                     ),
+
                     const SizedBox(height: 18),
 
-                    // 3. Pengingat Pemicu Pribadi User
-                    DailyTriggerReminder(
-                      triggers: profile.foodTriggers,
+                    // 2. Total Scan
+                    StreamBuilder<int>(
+                      stream: scanHistoryProvider.watchTotalScanCount(user.uid),
+                      builder: (context, scanSnapshot) {
+                        final totalScanCount = scanSnapshot.data ?? 0;
+
+                        return WeeklyScanCard(
+                          totalScanCount: totalScanCount,
+                          friendlyPercentage: 0,
+                          onTap: onNavigateToScan,
+                        );
+                      },
                     ),
+
                     const SizedBox(height: 22),
 
-                    // 4. Rekomendasi Makanan Ramah Lambung
-                    const SafeFoodRecommendations(),
+                    // 3. Rekomendasi Makanan
+                    SafeFoodRecommendations(
+                      stomachCondition: profile.stomachCondition,
+                    ),
+
                     const SizedBox(height: 22),
 
-                    // 5. Riwayat Scan Terakhir 
+                    // 4. Riwayat Scan Terakhir
                     RecentScansSection(uid: user.uid),
                   ],
                 ),

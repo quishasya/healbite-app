@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:healbite_app/core/widgets/main_nav_shell.dart';
 import '../data/models/food_product.dart';
+import '../data/services/chatgpt_prompt_service.dart';
 import '../providers/scanner_provider.dart';
 import '../providers/scanner_state.dart';
 import '../widgets/scanner_camera_view.dart';
@@ -11,6 +13,7 @@ import '../widgets/scanner_bottom_sheet.dart';
 import '../widgets/scanner_message_sheet.dart';
 import '../widgets/scanner_header.dart';
 import '../widgets/scanner_bottom_caption.dart';
+import '../services/scan_history_services.dart';
 
 class ScannerScreen extends ConsumerStatefulWidget {
   const ScannerScreen({super.key});
@@ -27,6 +30,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
   FoodProduct? _lastScannedProduct;
 
+  final _historyService = ScanHistoryService();
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +41,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     );
   }
 
-  // SCANNER
+  // scanner
   void _onDetect(BarcodeCapture capture) {
     if (_hasScanned || capture.barcodes.isEmpty) return;
 
@@ -45,8 +50,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     if (barcode == null || barcode.trim().isEmpty) {
       return;
     }
-
     _hasScanned = true;
+    _lastScannedProduct = null;
     _cameraController.stop();
 
     ref.read(scannerProvider.notifier).scanBarcode(barcode);
@@ -57,7 +62,6 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     ref.read(scannerProvider.notifier).reset();
 
     if (!mounted) return;
-
     setState(() {
       _hasScanned = false;
       _lastScannedProduct = null;
@@ -66,13 +70,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     await _cameraController.start();
   }
 
-  // restart camera
-  Future<void> _restartCameraAfterSheet() async {
+  // restart
+  Future<void> _resumeScannerAfterSheet() async {
     if (!mounted || !_hasScanned) return;
 
+    ref.read(scannerProvider.notifier).reset();
     setState(() {
       _hasScanned = false;
-      _lastScannedProduct = null;
+      // Jangan hapus _lastScannedProduct di sini.
+      // Data produk masih diperlukan oleh fitur AI.
     });
 
     await _cameraController.start();
@@ -93,13 +99,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Future<void> _switchCamera() async {
     await _cameraController.switchCamera();
   }
-
   // back
   void _goBack() {
-    Navigator.of(context).maybePop();
-  }
+  ref.read(navIndexProvider.notifier).state = 0;
+}
 
-  // ask AI (chtgpt)
+  // ask AI
   Future<void> _openChatGPT() async {
     final product = _lastScannedProduct;
 
@@ -114,37 +119,28 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       return;
     }
 
-    final prompt = '''
-Analisis produk makanan berikut:
-
-Nama: ${_display(product.name)}
-Merek: ${_display(product.brand)}
-Energi: ${_display(product.energyKcal)} kkal
-Protein: ${_display(product.protein)} g
-Karbohidrat: ${_display(product.carbohydrates)} g
-Lemak: ${_display(product.fat)} g
-Komposisi: ${_display(product.ingredients)}
-
-Berikan jawaban singkat dengan format:
-
-1. **Ringkasan:** Apakah produk ini termasuk pilihan yang cukup baik untuk dikonsumsi? Jelaskan secara singkat.
-2. **Hal yang perlu diperhatikan:** Sebutkan kandungan atau komposisi yang perlu diperhatikan beserta alasannya.
-3. **Alternatif:** Rekomendasikan 2-3 produk dari merek lain yang sejenis dengan pilihan komposisi atau nutrisi yang lebih baik.
-
-Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, jangan mengarang informasi. Jika data tidak cukup, sampaikan keterbatasannya. Jangan memberikan klaim kesehatan yang belum terbukti.
-''';
-
-    final uri = Uri.https('chatgpt.com', '/', {'q': prompt});
+    final prompt = ChatGPTPromptService.generatePrompt(product);
+    final uri = Uri.https(
+      'chatgpt.com',
+      '/',
+      {'q': prompt},
+    );
 
     try {
-      final success = await launchUrl(uri, mode: LaunchMode.platformDefault);
-
+      final success = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tidak dapat membuka ChatGPT.')),
+          const SnackBar(
+            content: Text('Tidak dapat membuka ChatGPT.'),
+          ),
         );
       }
     } catch (e) {
+      debugPrint('Error membuka ChatGPT: $e');
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -155,21 +151,18 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
     }
   }
 
-  String _display(Object? value) {
-    if (value == null || value.toString().trim().isEmpty) {
-      return 'Tidak tersedia';
-    }
-
-    return value.toString();
-  }
-
   @override
   Widget build(BuildContext context) {
     final scannerState = ref.watch(scannerProvider);
 
     ref.listen<ScannerState>(scannerProvider, (previous, next) {
-      if (next.status == ScannerStatus.success && next.product != null) {
+      if (next.status == ScannerStatus.success &&
+          next.product != null) {
         _lastScannedProduct = next.product!;
+
+        // simpan riwayat scan ke Firestore.
+        _historyService.saveScanResult(next.product!);
+
         _showProductSheet(next.product!);
       }
 
@@ -197,7 +190,11 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF1FCE9), Color(0xFFEAF4FF), Color(0xFFDCEBFF)],
+            colors: [
+              Color(0xFFF1FCE9),
+              Color(0xFFEAF4FF),
+              Color(0xFFDCEBFF),
+            ],
           ),
         ),
         child: SafeArea(
@@ -231,7 +228,6 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
                   ),
                 ),
               ),
-
               const ScannerBottomCaption(),
             ],
           ),
@@ -240,7 +236,7 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
     );
   }
 
-  // product bottom sheet
+  // product sheet bottom
   void _showProductSheet(FoodProduct product) {
     showModalBottomSheet<void>(
       context: context,
@@ -256,12 +252,15 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
         );
       },
     ).then((_) {
-      _restartCameraAfterSheet();
+      _resumeScannerAfterSheet();
     });
   }
 
-  // error bottom sheet
-  void _showMessageSheet({required String title, required String message}) {
+  // error 
+  void _showMessageSheet({
+    required String title,
+    required String message,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -276,7 +275,7 @@ Gunakan bahasa Indonesia yang sederhana. Nilai berdasarkan data yang tersedia, j
         );
       },
     ).then((_) {
-      _restartCameraAfterSheet();
+      _resumeScannerAfterSheet();
     });
   }
 

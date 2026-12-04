@@ -4,16 +4,12 @@ import '../../../core/theme/app_theme.dart';
 
 class StomachHealthCard extends StatelessWidget {
   final List<String> triggers;
-  final String specialNote;
-  final VoidCallback onEditTap;
   final VoidCallback onAddTriggerTap;
   final ValueChanged<String> onRemoveTrigger;
 
   const StomachHealthCard({
     super.key,
     required this.triggers,
-    required this.specialNote,
-    required this.onEditTap,
     required this.onAddTriggerTap,
     required this.onRemoveTrigger,
   });
@@ -31,7 +27,7 @@ class StomachHealthCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card + Tombol Ubah
+          // Header Card
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -43,22 +39,10 @@ class StomachHealthCard extends StatelessWidget {
                   color: const Color(0xFF1A1D1F),
                 ),
               ),
-              GestureDetector(
-                onTap: onEditTap,
-                child: Text(
-                  'Ubah',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 14),
 
-          // Subjudul Pemicu Pribadi
           Text(
             'Pemicu Pribadi',
             style: GoogleFonts.plusJakartaSans(
@@ -77,7 +61,6 @@ class StomachHealthCard extends StatelessWidget {
               ...triggers.asMap().entries.map((entry) {
                 final index = entry.key;
                 final label = entry.value;
-                // Variasi warna pill lembut seperti di desain (biru muda & peach muda)
                 final isBlueTint = index % 3 == 0;
                 final chipBg = isBlueTint
                     ? const Color(0xFFDCE7FA)
@@ -153,39 +136,6 @@ class StomachHealthCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-
-          // Subjudul Catatan Khusus
-          Text(
-            'Catatan Khusus',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF6F767E),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Kotak Catatan Khusus
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFF),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFD6E4FF)),
-            ),
-            child: Text(
-              specialNote.trim().isEmpty
-                  ? '“Mual kalau minum kopi saat perut kosong”'
-                  : '“${specialNote.trim()}”',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary,
-              ),
-            ),
           ),
         ],
       ),

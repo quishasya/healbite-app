@@ -14,30 +14,17 @@ class HomeHeaderBanner extends StatelessWidget {
     required this.foodTriggers,
   });
 
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour >= 4 && hour < 11) return 'Selamat Pagi!';
-    if (hour >= 11 && hour < 15) return 'Selamat Siang!';
-    if (hour >= 15 && hour < 18) return 'Selamat Sore!';
-    return 'Selamat Malam!';
-  }
-
-  String _getDynamicTip() {
-    if (foodTriggers.isEmpty) {
-      return 'Kami belum tau nih kamu harus hindari makanan apa, isi dulu di profile yah!';
-    }
-    final joined = foodTriggers.take(2).join(' & ').toLowerCase();
-    return 'Hindari $joined saat perut kosong agar lambung tetap nyaman.';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final firstName = userName.trim().split(' ').first;
+    final name = userName.trim().split(' ').first;
+    final condition = stomachCondition.isEmpty ? 'GERD' : stomachCondition;
+    final tip = foodTriggers.isEmpty
+        ? 'Isi profil dulu untuk tahu makanan pemicu!'
+        : 'Hindari ${foodTriggers.take(2).join(' & ').toLowerCase()} saat perut kosong.';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Logo Header Healbite
         Image.asset(
           'assets/logo-healbite.png',
           height: 32,
@@ -52,8 +39,6 @@ class HomeHeaderBanner extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-
-        // 2. Sapaan + Nama User & Pertanyaan Utama
         RichText(
           text: TextSpan(
             style: GoogleFonts.plusJakartaSans(
@@ -63,11 +48,18 @@ class HomeHeaderBanner extends StatelessWidget {
             ),
             children: [
               TextSpan(
-                text: '${_getGreeting()} ',
+                text:
+                    '${DateTime.now().hour < 11
+                        ? 'Selamat Pagi!'
+                        : DateTime.now().hour < 15
+                        ? 'Selamat Siang!'
+                        : DateTime.now().hour < 18
+                        ? 'Selamat Sore!'
+                        : 'Selamat Malam!'} ',
                 style: const TextStyle(fontWeight: FontWeight.w500),
               ),
               TextSpan(
-                text: firstName.isEmpty ? 'Teman' : firstName,
+                text: name.isEmpty ? 'Teman' : name,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
@@ -83,81 +75,71 @@ class HomeHeaderBanner extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-
-        // 3. Banner Biru Profil Aktif + Maskot
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(18, 18, 125, 20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF0055FF), Color(0xFF1D7AFC)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0055FF).withValues(alpha: 0.22),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0055FF), Color(0xFF1D7AFC)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0055FF).withValues(alpha: 0.22),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Pill Badge "Profil aktif: GERD"
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF2FF),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.health_and_safety_rounded,
+                      size: 16,
+                      color: Color(0xFF0055FF),
                     ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAF2FF),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.health_and_safety_rounded,
-                          size: 16,
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Profil aktif: $condition',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF0055FF),
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Profil aktif: ${stomachCondition.isEmpty ? 'GERD' : stomachCondition}',
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0055FF),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Teks Peringatan / Tips Harian
-                  Text(
-                    _getDynamicTip(),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              Text(
+                tip,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

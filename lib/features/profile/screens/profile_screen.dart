@@ -90,22 +90,6 @@ class ProfileScreen extends StatelessWidget {
                     // 3. Card Profil Kesehatan Lambung
                     StomachHealthCard(
                       triggers: profile.foodTriggers,
-                      specialNote: profile.specialNote,
-                      onEditTap: () async {
-                        final updated =
-                            await ProfileDialogs.showEditHealthDialog(
-                          context,
-                          currentCondition: profile.stomachCondition,
-                          currentNote: profile.specialNote,
-                        );
-                        if (updated != null) {
-                          await service.updateHealthProfile(
-                            uid: profile.uid,
-                            stomachCondition: updated.condition,
-                            specialNote: updated.note,
-                          );
-                        }
-                      },
                       onAddTriggerTap: () async {
                         final trigger =
                             await ProfileDialogs.showAddTriggerDialog(context);
