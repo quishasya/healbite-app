@@ -1,8 +1,11 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:healbite_app/core/widgets/main_nav_shell.dart';
 import 'package:healbite_app/features/auth/screens/splash_screen.dart';
 import 'package:healbite_app/features/onboarding/screens/onboarding_screen.dart';
@@ -10,11 +13,31 @@ import 'package:healbite_app/features/onboarding/screens/onboarding_screen.dart'
 import 'core/constants/app_data.dart';
 import 'core/theme/app_theme.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   try {
-    await Firebase.initializeApp().timeout(const Duration(seconds: 8));
-    runApp(const ProviderScope(child: HealbiteApp()));
+    if (kIsWeb) {
+      await Firebase.initializeApp(
+        options: const FirebaseOptions(
+          apiKey: "AIzaSyDEZqNZ93cfJMS44I2hjc5ER8XtSyk5Fqw",
+          authDomain: "healbite-app.firebaseapp.com",
+          projectId: "healbite-app",
+          storageBucket: "healbite-app.firebasestorage.app",
+          messagingSenderId: "165569758599",
+          appId: "1:165569758599:web:d0a87f36f0317bf6e0ff22",
+          measurementId: "G-PCM23ENV1M",
+        ),
+      );
+    } else {
+      await Firebase.initializeApp();
+    }
+
+    runApp(
+      const ProviderScope(
+        child: HealbiteApp(),
+      ),
+    );
   } catch (e) {
     runApp(
       MaterialApp(
@@ -25,9 +48,12 @@ void main() async {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Init Error:\n$e',
+                'Firebase Initialization Error:\n$e',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red, fontSize: 14),
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -51,7 +77,6 @@ class HealbiteApp extends StatelessWidget {
   }
 }
 
-/// Menentukan layar awal berdasarkan status login & onboarding user
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -60,49 +85,70 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, authSnapshot) {
+
+        // Menunggu status autentikasi
         if (authSnapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
           );
         }
 
         final user = authSnapshot.data;
+
+        // User belum login
         if (user == null) {
           return const SplashScreen();
         }
 
-        // Pastikan katalog produk di Firestore sudah terisi saat user login
-        AppData.seedInitialProducts();
-
-        // Cek apakah user sudah menyelesaikan kuesioner onboarding
-
+        // User sudah login, cek dokumen Firestore
         return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
               .collection('users')
               .doc(user.uid)
               .snapshots(),
           builder: (context, userDocSnapshot) {
-            if (userDocSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
-            }
 
-            if (userDocSnapshot.hasError) {
+            // Menunggu data user
+            if (userDocSnapshot.connectionState ==
+                ConnectionState.waiting) {
               return const Scaffold(
                 body: Center(
-                  child: Text('Terjadi kesalahan saat memuat data pengguna.'),
+                  child: CircularProgressIndicator(),
                 ),
               );
             }
 
-            final data = userDocSnapshot.data?.data();
-            final isCompleted = data?['isOnboardingCompleted'] == true;
+            // Jika terjadi error
+            if (userDocSnapshot.hasError) {
+              return const Scaffold(
+                body: Center(
+                  child: Text(
+                    'Terjadi kesalahan saat memuat data pengguna.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              );
+            }
+
+            // Dokumen user belum tersedia
+            if (!userDocSnapshot.hasData ||
+                !userDocSnapshot.data!.exists) {
+              return const OnboardingScreen();
+            }
+
+            final data = userDocSnapshot.data!.data();
+
+            // Cek status onboarding
+            final isCompleted =
+                data?['isOnboardingCompleted'] == true;
 
             if (!isCompleted) {
               return const OnboardingScreen();
             }
 
+            // User sudah login dan menyelesaikan onboarding
             return const MainNavShell();
           },
         );
